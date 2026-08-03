@@ -1,0 +1,15 @@
+-- ============================================================================
+-- Migration: room_players REPLICA IDENTITY FULL
+-- ============================================================================
+-- The original realtime migration (20260723190010) added room_players to the
+-- supabase_realtime publication but never actually set REPLICA IDENTITY FULL
+-- (its header comment claimed it did). With the default identity the Postgres
+-- CDC DELETE payload contains ONLY the primary key — never room_id — so the
+-- client-side filter `room_id=eq.<id>` never matches and leaving players stay
+-- in the lobby as ghosts until a full page reload.
+--
+-- Setting FULL makes every DELETE carry the complete old row, so the existing
+-- DELETE listener in useRoomPlayers.ts removes the player instantly and the
+-- trg_room_players_cleanup trigger / handle_player_exit* RPCs keep host
+-- migration + empty-room purging in sync.
+ALTER TABLE room_players REPLICA IDENTITY FULL;
