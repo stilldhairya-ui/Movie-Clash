@@ -203,6 +203,7 @@ export interface Database {
           current_round: number | null;
           current_celebrity: CurrentCelebrity | null;
           current_round_results: RoundResult[] | null;
+          round_ends_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -219,6 +220,7 @@ export interface Database {
           current_round?: number | null;
           current_celebrity?: CurrentCelebrity | null;
           current_round_results?: RoundResult[] | null;
+          round_ends_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -235,6 +237,7 @@ export interface Database {
           current_round?: number | null;
           current_celebrity?: CurrentCelebrity | null;
           current_round_results?: RoundResult[] | null;
+          round_ends_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };

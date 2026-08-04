@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ensureAnonAuth } from "@/lib/auth";
-import { useRealtimeChannel } from "./useRealtimeChannel";
 import { useRoom } from "./useRoom";
 import { useRoomPlayers } from "./useRoomPlayers";
 import { useRoomPresence } from "./useRoomPresence";
@@ -39,8 +38,6 @@ export interface RealtimeRoom {
  * ```
  */
 export function useRealtimeRoom(roomCode: string) {
-  const { getChannel } = useRealtimeChannel(`room:${roomCode}`);
-
   const { room, loading: roomLoading, updateRoom } = useRoom(roomCode);
 
   const {
@@ -67,7 +64,9 @@ export function useRealtimeRoom(roomCode: string) {
     submitAnswer,
   } = useSubmissions(currentRound?.id ?? null);
 
-  const { timer, startTimer, stopTimer, resetTimer } = useTimer(getChannel());
+  // Absolute round deadline from the rooms row — the countdown is derived from
+  // this single timestamp on every client, so all devices stay in sync.
+  const { timer } = useTimer(room?.round_ends_at ?? null, room?.guess_time ?? 0);
 
   const { exitRoom, onlineUserIds } = useRoomPresence(roomCode);
 
@@ -138,7 +137,7 @@ export function useRealtimeRoom(roomCode: string) {
       submitAnswer,
     },
     presence: { exitRoom, onlineUserIds },
-    timer: { timer, startTimer, stopTimer, resetTimer },
+    timer: { timer },
     isLoading: roomLoading || playersLoading || roundsLoading,
     myPlayerId,
     isHost,

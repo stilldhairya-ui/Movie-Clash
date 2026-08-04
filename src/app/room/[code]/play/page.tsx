@@ -45,11 +45,14 @@ function CircularTimer({
   const stroke = 6;
   const normalizedRadius = radius - stroke / 2;
   const circumference = normalizedRadius * 2 * Math.PI;
-  const progress = timeLeft / totalTime;
+
+  const safeTimeLeft = Number.isFinite(timeLeft) ? Math.max(0, timeLeft) : 0;
+  const safeTotal = Number.isFinite(totalTime) && totalTime > 0 ? totalTime : 1;
+  const progress = Math.min(1, Math.max(0, safeTimeLeft / safeTotal));
   const strokeDashoffset = circumference - progress * circumference;
 
-  const isUrgent = timeLeft <= 10;
-  const isCritical = timeLeft <= 5;
+  const isUrgent = safeTimeLeft <= 10;
+  const isCritical = safeTimeLeft <= 5;
 
   return (
     <div className="relative flex items-center justify-center">
@@ -90,7 +93,7 @@ function CircularTimer({
             isCritical ? "text-danger" : isUrgent ? "text-secondary" : "text-text-primary"
           }`}
         >
-          {timeLeft}
+          {safeTimeLeft}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
           seconds
@@ -137,26 +140,39 @@ function RevealCard({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border-2 px-4 py-4 transition-all duration-500 sm:px-5 ${
+      className={`relative overflow-hidden rounded-2xl border-2 px-4 py-4 sm:px-5 ${
         revealed ? containerStyle : "border-border-subtle bg-bg-elevated/60"
       } ${entry.eliminated ? "opacity-50" : ""}`}
       style={{
-        animation: revealed
-          ? "reveal-card 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both"
-          : "none",
+        transitionProperty: "border-color, background-color, box-shadow, opacity",
+        transitionDuration: "500ms",
+        transitionTimingFunction: "ease",
+        animationName: revealed ? "reveal-card" : "none",
+        animationDuration: "0.5s",
+        animationTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        animationFillMode: "both",
         animationDelay: `${index * REVEAL_STAGGER_MS}ms`,
       }}
     >
       {revealed && (
         <div
           className="pointer-events-none absolute inset-0 z-10"
-          style={{ animation: "reveal-shine 0.8s ease-out both", animationDelay: `${index * REVEAL_STAGGER_MS + 200}ms` }}
+          style={{
+            animationName: "reveal-shine",
+            animationDuration: "0.8s",
+            animationTimingFunction: "ease-out",
+            animationFillMode: "both",
+            animationDelay: `${index * REVEAL_STAGGER_MS + 200}ms`,
+          }}
         >
           <div
             className="absolute inset-0 -translate-x-full"
             style={{
               background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%)",
-              animation: "shine-sweep 0.7s ease-out forwards",
+              animationName: "shine-sweep",
+              animationDuration: "0.7s",
+              animationTimingFunction: "ease-out",
+              animationFillMode: "forwards",
               animationDelay: `${index * REVEAL_STAGGER_MS + 200}ms`,
             }}
           />
@@ -173,7 +189,13 @@ function RevealCard({
           {revealed && (
             <div
               className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full shadow-lg ${badgeStyle}`}
-              style={{ animation: "pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both", animationDelay: `${index * REVEAL_STAGGER_MS + 350}ms` }}
+              style={{
+                animationName: "pop-in",
+                animationDuration: "0.3s",
+                animationTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                animationFillMode: "both",
+                animationDelay: `${index * REVEAL_STAGGER_MS + 350}ms`,
+              }}
             >
               {isDuplicate ? (
                 <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -212,14 +234,26 @@ function RevealCard({
             <div className="mt-0.5 flex items-center gap-2">
               <span
                 className={`truncate text-base font-black sm:text-lg ${answerTextStyle}`}
-                style={{ animation: "text-reveal 0.3s ease-out both", animationDelay: `${index * REVEAL_STAGGER_MS + 150}ms` }}
+                style={{
+                  animationName: "text-reveal",
+                  animationDuration: "0.3s",
+                  animationTimingFunction: "ease-out",
+                  animationFillMode: "both",
+                  animationDelay: `${index * REVEAL_STAGGER_MS + 150}ms`,
+                }}
               >
                 {entry.answer || "No answer"}
               </span>
               {isDuplicate && (
                 <span
                   className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger"
-                  style={{ animation: "pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both", animationDelay: `${index * REVEAL_STAGGER_MS + 400}ms` }}
+                  style={{
+                    animationName: "pop-in",
+                    animationDuration: "0.3s",
+                    animationTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                    animationFillMode: "both",
+                    animationDelay: `${index * REVEAL_STAGGER_MS + 400}ms`,
+                  }}
                 >
                   DUPLICATE ×{entry.groupSize}
                 </span>
@@ -227,7 +261,13 @@ function RevealCard({
               {isWrongOrBlank && (
                 <span
                   className="shrink-0 rounded-md bg-secondary/15 px-1.5 py-0.5 text-[10px] font-bold text-secondary"
-                  style={{ animation: "pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both", animationDelay: `${index * REVEAL_STAGGER_MS + 400}ms` }}
+                  style={{
+                    animationName: "pop-in",
+                    animationDuration: "0.3s",
+                    animationTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                    animationFillMode: "both",
+                    animationDelay: `${index * REVEAL_STAGGER_MS + 400}ms`,
+                  }}
                 >
                   WRONG OR BLANK
                 </span>
@@ -241,19 +281,23 @@ function RevealCard({
         </div>
 
         {revealed && entry.scoreChange !== 0 && (
-          <div className="shrink-0 text-right">
+          <div
+            className="shrink-0 text-right"
+            style={{
+              animationName: scoreAnimating ? "score-float" : "none",
+              animationDuration: "1.2s",
+              animationTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+              animationFillMode: "both",
+              animationDelay: `${index * 150 + 600}ms`,
+            }}
+          >
             <span
               className={`inline-block text-lg font-black tabular-nums ${
                 entry.scoreChange < 0 ? "text-danger" : "text-neon"
               }`}
-              style={{
-                animation: scoreAnimating
-                  ? "score-float 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both"
-                  : "none",
-                animationDelay: `${index * 150 + 600}ms`,
-              }}
             >
-              {entry.scoreChange > 0 ? "+" : ""}{entry.scoreChange}
+              {entry.scoreChange > 0 ? "+" : ""}
+              {entry.scoreChange}
             </span>
           </div>
         )}
@@ -267,7 +311,13 @@ function RevealCard({
       {revealed && isDuplicate && (
         <div
           className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-danger/30"
-          style={{ animation: "pulse-ring 1.5s ease-in-out 3", animationDelay: `${index * REVEAL_STAGGER_MS + 500}ms` }}
+          style={{
+            animationName: "pulse-ring",
+            animationDuration: "1.5s",
+            animationTimingFunction: "ease-in-out",
+            animationIterationCount: 3,
+            animationDelay: `${index * REVEAL_STAGGER_MS + 500}ms`,
+          }}
         />
       )}
     </div>
@@ -286,7 +336,7 @@ export default function PlayPage() {
     rounds: { currentRound, rounds },
     submissions: { submittedPlayerIds, submittedCount, submitAnswer },
     presence: { exitRoom },
-    timer: { timer, startTimer, stopTimer, resetTimer },
+    timer: { timer },
     isLoading,
     myPlayerId,
     isHost,
@@ -423,17 +473,34 @@ export default function PlayPage() {
   /* Transition to waiting when all submit */
   useEffect(() => {
     if (phase === "playing" && allSubmitted && submittedCount > 0) {
-      stopTimer();
       setPhase("waiting");
     }
-  }, [phase, allSubmitted, submittedCount, stopTimer]);
+  }, [phase, allSubmitted, submittedCount]);
 
-  /* Timer ended → move to waiting */
+  /* Timer ended → move to waiting. Only fires once this client has actually
+     SEEN a live countdown for the current round. This guards a realtime race:
+     a new round's INSERT can land a moment before the rooms-row UPDATE carrying
+     the fresh `round_ends_at`, leaving a stale (already-expired) deadline in
+     place — without this check the client would bounce straight to "waiting"
+     for a round that just started. */
+  const sawLiveCountdownRef = useRef(false);
   useEffect(() => {
-    if (phase === "playing" && timer.timeLeft <= 0 && !timer.isRunning && timer.totalTime > 0) {
+    if (phase !== "playing") {
+      sawLiveCountdownRef.current = false;
+      return;
+    }
+    if (timer.timeLeft > 0 && timer.isRunning) {
+      sawLiveCountdownRef.current = true;
+    }
+    if (
+      sawLiveCountdownRef.current &&
+      timer.timeLeft <= 0 &&
+      !timer.isRunning &&
+      timer.totalTime > 0
+    ) {
       setPhase("waiting");
     }
-  }, [timer.timeLeft, timer.isRunning, timer.totalTime, phase]);
+  }, [phase, timer.timeLeft, timer.isRunning, timer.totalTime]);
 
   /* Settle the round server-side when entering waiting */
   const runSettle = useCallback(async () => {
@@ -494,17 +561,9 @@ export default function PlayPage() {
     setSettleEntries(null);
     setSettleError(null);
     settleRequestedRef.current = false;
-    resetTimer();
     setPhase("playing");
     setTimeout(() => inputRef.current?.focus(), 100);
-  }, [currentRound?.id, currentRound?.ended_at, currentRound, resetTimer]);
-
-  /* Host starts the timer when a new round begins */
-  useEffect(() => {
-    if (phase === "playing" && currentRound && !currentRound.ended_at && isHost && room?.guess_time) {
-      startTimer(room.guess_time);
-    }
-  }, [phase, currentRound, isHost, room?.guess_time, startTimer]);
+  }, [currentRound?.id, currentRound?.ended_at, currentRound]);
 
   /* Detect a skipped round (person changed mid-round) and reset local state */
   const lastPersonIdRef = useRef<string | null>(null);
@@ -708,7 +767,11 @@ export default function PlayPage() {
           <>
             {/* Timer */}
             <div className="mb-6 animate-fade-in">
-              <CircularTimer timeLeft={timer.timeLeft} totalTime={timer.totalTime} />
+              <CircularTimer
+                key={currentRound?.id ?? "idle"}
+                timeLeft={timer.timeLeft}
+                totalTime={timer.totalTime}
+              />
             </div>
 
             {/* Actor Card */}

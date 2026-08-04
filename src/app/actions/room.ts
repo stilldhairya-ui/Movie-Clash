@@ -395,6 +395,7 @@ export async function abortAndRestartRound(
     .update({
       current_celebrity: { name: candidate.name, image_url: candidate.image_url },
       current_round_results: null,
+      round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
     })
     .eq("id", roomId);
 
@@ -755,6 +756,7 @@ export async function startGame(
       current_round: nextRoundNumber,
       current_celebrity: celebrity,
       current_round_results: null,
+      round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
     })
     .eq("id", roomId);
 
@@ -838,6 +840,7 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
       current_round: nextRoundNumber,
       current_celebrity: celebrity,
       current_round_results: null,
+      round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
     })
     .eq("id", roomId);
 
