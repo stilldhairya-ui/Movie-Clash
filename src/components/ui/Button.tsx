@@ -8,19 +8,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = "", variant = "primary", size = "md", children, ...props }, ref) => {
     const baseStyles =
-      "relative inline-flex items-center justify-center font-bold rounded-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95";
+      "relative inline-flex items-center justify-center font-bold border rounded-none transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95";
 
     const variants = {
       primary:
-        "bg-primary text-white hover:bg-primary-dark hover:shadow-[0_0_30px_rgba(124,58,237,0.4)]",
+        "bg-white border-white text-[#050507] hover:bg-[#cbd5e1] hover:border-[#cbd5e1]",
       secondary:
-        "border border-border-default bg-white/5 text-text-secondary hover:border-border-strong hover:bg-white/10 hover:text-text-primary",
+        "border border-white/20 bg-white/5 text-text-secondary hover:border-white/40 hover:bg-white/10 hover:text-text-primary",
       ghost:
-        "text-text-secondary hover:bg-white/5 hover:text-text-primary",
+        "border border-transparent text-text-secondary hover:bg-white/5 hover:text-text-primary",
       danger:
-        "bg-danger text-white hover:bg-red-600 hover:shadow-[0_0_30px_rgba(239,68,68,0.4)]",
+        "border border-[#f87171]/40 bg-[#f87171]/10 text-[#f87171] hover:bg-[#f87171]/20 hover:border-[#f87171]/60",
       glow:
-        "bg-primary text-white hover:shadow-[0_0_40px_rgba(124,58,237,0.5)] hover:scale-105",
+        "bg-white border-white text-[#050507] hover:shadow-[0_0_40px_rgba(0,149,255,0.35)] hover:scale-105",
     };
 
     const sizes = {

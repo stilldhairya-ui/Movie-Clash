@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
 @theme {
   --color-primary: #7c3aed;
@@ -648,361 +649,1073 @@ body {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ── Cinematic Splash Screen ── */
+/* ══════════════════════════════════════════════════════════════════
+   ── TEXTURED THEATRICAL ENVIRONMENT — LANDING STAGE ──
 
-#cinema-splash-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
-  background-color: #000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  pointer-events: auto;
-  user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  animation: masterSplashFadeOut 0.4s cubic-bezier(0.45, 0, 0.55, 1) 5.6s
-    forwards;
-  will-change: opacity;
-}
+   LAYER STACKING (bottom → top):
+   1. .cinema-landing-stage   — textured charcoal canvas (#050507) with
+      filmic grain: SVG turbulence + micro-dot grid, feathered vignette.
+   2. .laser-bg — fixed background layer at z:0: six neon-blue sci-fi light
+      beams (electric cyan → deep cobalt shades) fanning out from the
+      bottom-left corner diagonally toward the top-right.
+   3. .spotlight-left / .spotlight-right — low-light edge spotlights
+      casting from the far screen edges, rotating inward to intersect
+      precisely behind the title assembly.
+   4. .minimal-interface-group — razor-sharp content architecture
+      riding at z:10 above every lighting artifact.
+   5. .landing-stage-footer  — quiet baseline imprint at z:10.
+   ══════════════════════════════════════════════════════════════════ */
 
-@keyframes masterSplashFadeOut {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.fx-anamorphic-flare {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 1) 0%,
-    rgba(216, 180, 254, 0.9) 40%,
-    rgba(168, 85, 247, 0.5) 70%,
-    transparent 100%
-  );
-  border-radius: 50%;
-  box-shadow:
-    0 0 10px 3px rgba(255, 255, 255, 0.95),
-    0 0 28px 10px rgba(192, 132, 252, 0.85),
-    0 0 64px 22px rgba(126, 34, 206, 0.55);
-  opacity: 0;
-  will-change: transform, opacity, filter;
-  animation: flareTimeline 3.5s cubic-bezier(0.25, 1, 0.5, 1) 0s forwards;
-}
-
-@keyframes flareTimeline {
-  0% {
-    opacity: 0.45;
-    transform: scale(0.25);
-    filter: brightness(1.4);
-  }
-  9% {
-    opacity: 0.8;
-    transform: scale(0.8);
-  }
-  18% {
-    opacity: 1;
-    transform: scale(1.5, 1.5);
-  }
-  34% {
-    opacity: 0.95;
-    transform: scale(9, 0.85);
-    filter: brightness(1.6);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(12, 0.8);
-    filter: brightness(1.5);
-  }
-  77% {
-    opacity: 0.35;
-    transform: scale(13, 0.75);
-    filter: brightness(1.1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(14, 0.7);
-    filter: brightness(1);
-  }
-}
-
-.fx-shockwave-pulse {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 200px;
-  height: 200px;
-  margin: -100px 0 0 -100px;
-  border: 2px solid rgba(168, 85, 247, 0.4);
-  border-radius: 50%;
-  opacity: 0;
-  will-change: transform, opacity, filter;
-  animation: pulseTimeline 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1s forwards;
-}
-
-@keyframes pulseTimeline {
-  0% {
-    opacity: 0;
-    transform: scale(0.12);
-    filter: blur(0);
-    box-shadow: 0 0 0 0 rgba(192, 132, 252, 0);
-  }
-  18% {
-    opacity: 0.95;
-    transform: scale(0.5);
-    filter: blur(0);
-    box-shadow: 0 0 26px 6px rgba(192, 132, 252, 0.5);
-  }
-  55% {
-    opacity: 0.55;
-    transform: scale(2);
-    box-shadow: 0 0 18px 8px rgba(168, 85, 247, 0.3);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(3.6);
-    filter: blur(2px);
-    box-shadow: 0 0 12px 10px rgba(168, 85, 247, 0);
-  }
-}
-
-.brand-assets-group {
+/* Textured charcoal black canvas baseline */
+.cinema-landing-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  position: relative;
-  z-index: 10;
-  text-align: center;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 60px 24px 72px;
+  box-sizing: border-box;
+  background-color: #050507;
+  /* Film-grain layers: fine point-grain grid + fractal turbulence noise */
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.02) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size:
+    4px 4px,
+    100% 100%,
+    256px 256px;
+  font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.ui-title {
-  font-size: clamp(1.3rem, 6.4vw, 4rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.4em;
-  white-space: nowrap;
-  margin: 0 0 15px 0.4em;
-  max-width: 92vw;
-  opacity: 0;
-  will-change: transform, opacity, clip-path;
-  animation:
-    titleTimeline 1.6s cubic-bezier(0.25, 1, 0.5, 1) 1.8s forwards;
+/* ── Amplified Intersecting Edge Spotlights ──
+   Each beam originates slightly below the top of its own screen edge,
+   angled inward-down (+28° / -28°) so the two intensified white cones
+   project toward the center and terminate their glare right around the
+   MOVIE CLASH title block. */
+.spotlight-left {
+  position: absolute;
+  top: 30%;
+  left: -220px;
+  transform: translateY(-50%) rotate(28deg);
+  width: 740px; /* Coverage reaching the title, fading out at its edge */
+  height: 440px;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at left,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.09) 42%,
+    rgba(255, 255, 255, 0.028) 64%,
+    transparent 80%
+  );
+  filter: blur(22px);
 }
 
-@keyframes titleTimeline {
-  0% {
-    opacity: 0;
-    transform: scale(0.95);
-    filter: blur(16px);
-    letter-spacing: 0.1em;
+.spotlight-left::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 4%;
+  width: 82%;
+  height: 84%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.02) 72%,
+    transparent 100%
+  );
+  clip-path: polygon(0% 0%, 16% 0%, 100% 100%, 84% 100%);
+  filter: blur(18px);
+}
+
+.spotlight-right {
+  position: absolute;
+  top: 30%;
+  right: -220px;
+  transform: translateY(-50%) rotate(-28deg);
+  width: 740px;
+  height: 440px;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at right,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.09) 42%,
+    rgba(255, 255, 255, 0.028) 64%,
+    transparent 80%
+  );
+  filter: blur(22px);
+}
+
+.spotlight-right::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  right: 4%;
+  width: 82%;
+  height: 84%;
+  background: linear-gradient(
+    260deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.02) 72%,
+    transparent 100%
+  );
+  clip-path: polygon(100% 0%, 84% 0%, 0% 100%, 16% 100%);
+  filter: blur(18px);
+}
+
+/* ── Desktop Corner-Originated Glare ──
+   On desktop, each beam now originates from its own top screen corner
+   and projects diagonally toward the title, fading out just slightly
+   before the horizontal centre — left beam ending slightly left of
+   centre, right beam slightly right of centre. Mobile keeps the
+   below-top-edge origin above. */
+@media (min-width: 641px) {
+  .spotlight-left {
+    top: -80px;
+    left: -100px;
+    transform: rotate(24deg);
+    transform-origin: left top;
+    width: 900px;
+    height: 360px;
+    background: radial-gradient(
+      ellipse at left,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.1) 40%,
+      rgba(255, 255, 255, 0.03) 62%,
+      transparent 76%
+    );
+    filter: blur(24px);
   }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-    letter-spacing: 0.4em;
+
+  .spotlight-left::after {
+    top: 6%;
+    left: 2%;
+    width: 86%;
+    height: 84%;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.06) 45%,
+      rgba(255, 255, 255, 0.02) 70%,
+      transparent 100%
+    );
+    clip-path: polygon(0% 0%, 14% 0%, 100% 100%, 86% 100%);
+    filter: blur(18px);
+  }
+
+  .spotlight-right {
+    top: -80px;
+    right: -100px;
+    transform: rotate(-24deg);
+    transform-origin: right top;
+    width: 900px;
+    height: 360px;
+    background: radial-gradient(
+      ellipse at right,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.1) 40%,
+      rgba(255, 255, 255, 0.03) 62%,
+      transparent 76%
+    );
+    filter: blur(24px);
+  }
+
+  .spotlight-right::after {
+    top: 6%;
+    right: 2%;
+    width: 86%;
+    height: 84%;
+    background: linear-gradient(
+      260deg,
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.06) 45%,
+      rgba(255, 255, 255, 0.02) 70%,
+      transparent 100%
+    );
+    clip-path: polygon(100% 0%, 86% 0%, 0% 100%, 14% 100%);
+    filter: blur(18px);
   }
 }
 
-#cinema-splash-stage .text-white {
-  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 60%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  display: inline-block;
-}
-
-#cinema-splash-stage .text-violet {
-  background: linear-gradient(180deg, #f3e8ff 0%, #c084fc 30%, #a855f7 70%, #6b21a8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  display: inline-block;
-  filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.6));
-}
-
-.ui-tagline {
-  font-size: clamp(0.55rem, 3.3vw, 1rem);
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  color: #a1a1aa;
-  margin: 0 0 0 0.2em;
-  white-space: nowrap;
-  max-width: 92vw;
-  opacity: 0;
-  will-change: transform, opacity, filter, clip-path;
-  animation: taglineTimeline 1.2s cubic-bezier(0.25, 1, 0.5, 1) 2.2s forwards;
-}
-
-@keyframes taglineTimeline {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 15px, 0);
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0);
-  }
-}
-
-.splash-canvas {
+/* ── Floating Dust Mote Field ──
+   A layer of tiny glowing dust specks drifted randomly across the whole
+   stage. Each mote twinkles in and out of view while drifting along an
+   irregular path, and carries a per-mote glow that brightens near the
+   spotlight core (upper-centre) for a misty, projector-lit atmosphere. */
+.dust-particle-layer {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 20;
+  z-index: 3; /* Above spotlights/flare, below interface content */
+  overflow: hidden;
   pointer-events: none;
 }
 
-/* ── Cinematic Background Gradient ── */
-
-.bg-cinema-gradient {
-  background: linear-gradient(180deg, #000000 0%, #1c0b40 50%, #0a0516 100%);
-}
-
-/* ── Title Glitch (subtle, periodic) ── */
-
-.glitch-clash {
-  position: relative;
-  animation: glitch-clash 7s steps(1) infinite;
-  will-change: transform, text-shadow;
-}
-
-@keyframes glitch-clash {
-  0%,
-  82.5%,
-  87.5%,
-  92%,
-  100% {
-    text-shadow: none;
-    transform: none;
-  }
-  83% {
-    text-shadow:
-      2px 0 0 rgba(255, 0, 153, 0.55),
-      -2px 0 0 rgba(0, 255, 255, 0.45);
-    transform: translateX(-1px);
-  }
-  84% {
-    text-shadow:
-      -2px 0 0 rgba(255, 0, 153, 0.55),
-      2px 0 0 rgba(0, 255, 255, 0.45);
-    transform: translateX(1px);
-  }
-  85% {
-    text-shadow: none;
-    transform: none;
-  }
-  86% {
-    text-shadow:
-      1.5px 0 0 rgba(255, 0, 153, 0.4),
-      -1.5px 0 0 rgba(0, 255, 255, 0.35);
-    transform: translateY(-1px);
-  }
-  87% {
-    text-shadow: none;
-    transform: none;
-  }
-  88% {
-    text-shadow:
-      2px 0 0 rgba(0, 255, 255, 0.4),
-      -2px 0 0 rgba(255, 0, 153, 0.4);
-    transform: translateX(1px) translateY(1px);
-  }
-  89%,
-  100% {
-    text-shadow: none;
-    transform: none;
-  }
-}
-
-/* ── Ambient Cinema Elements (auto neon glow loop) ── */
-
-.fx-ambient {
-  pointer-events: auto;
+.dust-particle {
+  position: absolute;
+  width: var(--p-size, 2px);
+  height: var(--p-size, 2px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.4) 40%,
+    transparent 72%
+  );
+  box-shadow: 0 0 calc(var(--p-size, 2px) * 3) rgba(255, 255, 255, var(--p-glow, 0.3));
+  will-change: transform, opacity;
   animation:
-    float-ambient var(--float-dur, 16s) ease-in-out infinite alternate,
-    ambient-glow var(--glow-dur, 9s) ease-in-out infinite;
-  animation-delay: var(--float-delay, 0s), var(--glow-delay, 0s);
-  will-change: transform, opacity, filter;
+    dust-drift var(--p-dur, 16s) ease-in-out infinite,
+    dust-twinkle var(--p-twinkle, 4s) ease-in-out infinite;
+  animation-delay: var(--p-delay, 0s), var(--p-twinkle-delay, 0s);
 }
 
-@keyframes float-ambient {
+/* Irregular wandering path: each mote loops through three randomized
+   offsets before returning home, so no two motes trace the same line. */
+@keyframes dust-drift {
   0% {
-    transform: translate3d(0, 26px, 0) rotate(-3deg);
+    transform: translate3d(0, 0, 0);
   }
-  100% {
-    transform: translate3d(0, -26px, 0) rotate(3deg);
-  }
-}
-
-@keyframes ambient-glow {
-  0%,
-  100% {
-    opacity: var(--ambient-dim, 0.25);
-    filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.08))
-      drop-shadow(0 0 12px rgba(168, 85, 247, 0.12));
+  25% {
+    transform: translate3d(var(--dx1, 24px), var(--dy1, -16px), 0);
   }
   50% {
-    opacity: var(--ambient-peak, 0.9);
-    filter: brightness(1.7) drop-shadow(0 0 18px rgba(168, 85, 247, 0.95))
-      drop-shadow(0 0 46px rgba(168, 85, 247, 0.55));
+    transform: translate3d(var(--dx2, -18px), var(--dy2, 20px), 0);
+  }
+  75% {
+    transform: translate3d(var(--dx3, 14px), var(--dy3, -22px), 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* ── Structured Cinema Framing (film strip edges) ── */
+@keyframes dust-twinkle {
+  0%,
+  100% {
+    opacity: var(--p-opacity, 0.45);
+  }
+  50% {
+    opacity: 0.05;
+  }
+}
 
-.film-strip-frame {
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.55) 0 2px,
-      transparent 2px 46px,
-      rgba(255, 255, 255, 0.55) 46px 48px
-    ),
-    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 2px, transparent 3px);
-  background-size:
-    48px 100%,
-    48px 26px;
-  background-repeat: no-repeat, repeat-y;
-  will-change: transform;
+/* ════════════════════════════════════════════════════════════════════════
+   ── NEON-BLUE LASER BEAMS — reusable background layer ──────────────────
+
+   One fixed layer at the very bottom of the stacking order (z-index 0), so
+   it always paints behind text, buttons and content boxes on any page that
+   includes it. Six sci-fi light beams leak out of the bottom-left corner
+   and fan diagonally toward the top-right in a conical spread, each
+   stopping short of the far corner. pointer-events: none means the layer
+   never intercepts clicks or taps.
+
+   Every beam is fully data-driven via CSS custom properties (set inline
+   on each .laser-streak span by the component):
+     --beam-angle     beam steepness from the horizontal (deg)
+     --beam-rgb       "r g b" triple of the core neon-blue shade
+                      (electric cyan / deep cobalt / …) — consumed by rgb()
+     --beam-glow-rgb  "r g b" triple of the halo color used for the
+                      box-shadow + wide glow
+     --beam-strength  glow intensity, 0..1 (varies depth per beam)
+     --beam-blur      blur radius of the soft halo (px, varied for depth)
+     --beam-delay     stagger for the slow shimmer
+
+   Container HTML (drop anywhere, once per page):
+     <div class="laser-bg" aria-hidden="true">
+       <span class="laser-streak"></span>  x6 with the vars above
+     </div>
+   ════════════════════════════════════════════════════════════════════════ */
+
+.laser-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A single sci-fi light beam, built from three stacked layers that share the
+   same "fade at both ends" gradient: barely-visible at the bottom-left
+   source, brightest mid-streak, and gone before the far corner.
+     1. the beam itself — thin saturated core with an additive box-shadow glow
+     2. ::before       — hot white-blue center filament inside the core
+     3. ::after        — wide, heavily blurred halo wrapping the beam
+
+   All color work is done with rgb(r g b / a) + per-beam "r, g, b" custom
+   properties, so it renders in every browser — no color-mix() dependency. */
+.laser-streak {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: left bottom;
+  transform: rotate(var(--beam-angle, 20deg));
+  border-radius: 9999px;
+  mix-blend-mode: screen; /* additive against the dark background */
+  background: linear-gradient(
+    90deg,
+    rgb(var(--beam-rgb, 59 130 246) / 0%) 0%,
+    rgb(var(--beam-rgb, 59 130 246) / 8%) 6%,
+    rgb(var(--beam-rgb, 59 130 246) / 45%) 26%,
+    rgb(var(--beam-rgb, 59 130 246) / 96%) 46%,
+    rgb(var(--beam-rgb, 59 130 246) / 70%) 60%,
+    rgb(var(--beam-rgb, 59 130 246) / 34%) 78%,
+    rgb(var(--beam-rgb, 59 130 246) / 10%) 90%,
+    rgb(var(--beam-rgb, 59 130 246) / 0%) 100%
+  );
+  box-shadow:
+    0 0 calc(6px * var(--beam-strength, 0.6))
+      rgb(var(--beam-glow-rgb, 37 99 235) / 95%),
+    0 0 calc(16px * var(--beam-strength, 0.6))
+      rgb(var(--beam-glow-rgb, 37 99 235) / 75%),
+    0 0 calc(30px * var(--beam-strength, 0.6))
+      rgb(var(--beam-glow-rgb, 37 99 235) / 55%),
+    0 0 calc(52px * var(--beam-strength, 0.6))
+      rgb(var(--beam-glow-rgb, 37 99 235) / 30%);
+  animation: laser-shimmer 6s ease-in-out infinite;
+  animation-delay: var(--beam-delay, 0s);
+}
+
+/* Hot white-blue center filament inside the beam */
+.laser-streak::before {
+  content: "";
+  position: absolute;
+  inset-inline: 4%;
+  top: 50%;
+  height: 40%;
+  transform: translateY(-50%);
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(224, 242, 254, 0.25) 30%,
+    rgba(224, 242, 254, 0.9) 46%,
+    rgba(224, 242, 254, 0.6) 60%,
+    transparent 100%
+  );
+}
+
+/* Wide, heavily blurred halo wrapping the beam */
+.laser-streak::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 700%;
+  transform: translateY(-50%);
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  filter: blur(var(--beam-blur, 8px));
+  opacity: calc(0.5 + var(--beam-strength, 0.6) * 0.5);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--beam-glow-rgb, 37 99 235) / 0%) 0%,
+    rgb(var(--beam-glow-rgb, 37 99 235) / 10%) 20%,
+    rgb(var(--beam-rgb, 59 130 246) / 34%) 50%,
+    rgb(var(--beam-glow-rgb, 37 99 235) / 12%) 80%,
+    rgb(var(--beam-glow-rgb, 37 99 235) / 0%) 100%
+  );
+}
+
+/* Very slow, subtle glow shimmer only — no sweeping motion across the screen */
+@keyframes laser-shimmer {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Extreme ultra-clean layout container maximizing negative space */
+.minimal-interface-group {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 650px; /* Enhanced to comfortably fit card bounding walls */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Branding assembly block: clapper → title → subtitle, tight vertical
+   rhythm with generous breathing room below. */
+.branding-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: clamp(48px, 8vh, 72px);
+}
+
+/* ── Enlarged Meticulous Matte-Black Clapperboard Logo ──
+   Nearly-doubled 96×74 cinematic center asset. The hinged arm carries
+   the classic hazard stripes and is tilted -12° at the left-bottom
+   pivot; the tall base plate is a matte black slab with a clearly
+   legible hand-engraved "LA LA LAND" plate. */
+.mini-clapper-logo {
+  position: relative;
+  width: 96px;
+  height: 74px;
+  margin-bottom: 25px;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+.mini-clapper-arm {
+  width: 100%;
+  height: 16px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #121214 0px,
+    #121214 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  );
+  border: 1.5px solid #28282c;
+  border-top-color: #3a3a3f;
+  border-radius: 3px 3px 0 0;
+  transform: rotate(-12deg);
+  transform-origin: left bottom;
+  margin-bottom: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.mini-clapper-body {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  background: #121214;
+  border: 1.5px solid #28282c;
+  border-top-color: #34343a;
+  border-radius: 0 0 5px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 6px 15px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Crisp, clearly legible engraving on the clapperboard base plate */
+.engraved-text {
+  font-family: var(--font-sans), "Inter", sans-serif;
+  font-size: 0.65rem; /* Upgraded readability metric */
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #cccccc;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+
+/* High-end cinema serif typography title — single unified line */
+.landing-title {
+  font-family: var(--font-cinzel), "Cinzel", "Trajan Pro", Georgia, serif;
+  font-size: clamp(1.9rem, 6vw, 3.5rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35em; /* Expensive widescreen tracking */
+  text-indent: 0.35em; /* Optical compensation for trailing tracking */
+  line-height: 1.1;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  white-space: nowrap; /* Single unified horizontal line constraint */
+  text-rendering: optimizeLegibility;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(0, 149, 255, 0.12);
+}
+
+.landing-subtitle {
+  font-size: 0.9rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  color: #64748b; /* Muted slate supporting descriptor */
+  margin: 0;
+}
+
+/* Sleek, sharp-edged rectangle interface matrices */
+.cta-action-matrix {
+  display: flex;
+  gap: clamp(14px, 3vw, 24px);
+  width: 100%;
+  margin-bottom: clamp(56px, 9vh, 88px); /* Luxurious layout negative space padding */
+}
+
+.cta-action-matrix .btn-solid-matte,
+.cta-action-matrix .btn-wireframe-silver {
+  flex: 1;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: var(--font-sans), "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  border-radius: 0; /* Strict sharp rectangle formatting */
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Solid matte-white button pattern */
+.btn-solid-matte {
+  background-color: #ffffff;
+  color: #050507;
+  border: 1px solid #ffffff;
+}
+
+.btn-solid-matte:hover {
+  background-color: #cbd5e1;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.btn-solid-matte:focus-visible {
+  outline: 1px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* Invisible button with ultra-thin 1px silver wireframe border */
+.btn-wireframe-silver {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2); /* Razor-sharp silver hairline */
+}
+
+.btn-wireframe-silver:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-wireframe-silver:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 4px;
+}
+
+/* Minimalist sans-serif rule blocks */
+.theatrical-rules-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* Structured card padding grid */
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: clamp(40px, 6vh, 52px);
+}
+
+/* ── Sleek Wireframe Card Blocks ──
+   Each challenge module is its own razor-thin silver wireframe card:
+   sharp-edged geometry, translucent glassmorphic fill, and ambient
+   border brightening on hover. */
+.rule-card-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 24px 28px;
+  background: rgba(255, 255, 255, 0.01); /* Ultra-subtle glass dark fill */
+  border: 2px solid rgba(255, 255, 255, 0.08); /* Razor-thin silver wireframe */
+  border-radius: 0; /* Strict structural rectangle constraint */
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.3s ease;
+}
+
+.rule-card-node:hover {
+  border-color: rgba(255, 255, 255, 0.18); /* Soft ambient reactive feedback */
+}
+
+.rule-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: #94a3b8; /* High contrast indicator tag */
+  margin: 0 0 8px 0;
+}
+
+.rule-detail {
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #e4e4e7; /* Upgraded crisp silver-white high-contrast tone */
+  max-width: 46ch;
+  margin: 0;
+}
+
+/* Quiet baseline imprint */
+.landing-stage-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding-bottom: 22px;
+  text-align: center;
+}
+
+.landing-stage-footer p {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+/* Responsive guards: stack the action matrix and tighten tracking */
+@media (max-width: 640px) {
+  .cta-action-matrix {
+    flex-direction: column;
+  }
+  .cinema-landing-stage {
+    padding-top: 48px;
+    padding-bottom: 68px;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-title {
+    font-size: 1.65rem;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+  }
+  .spotlight-left,
+  .spotlight-right {
+    width: 480px;
+    height: 340px;
+  }
 }
 
 /* ── Reduced Motion ── */
 
 @media (prefers-reduced-motion: reduce) {
-  #cinema-splash-stage,
-  .fx-anamorphic-flare,
-  .fx-shockwave-pulse,
-  .ui-title,
-  .ui-tagline,
-  .glitch-clash,
-  .fx-ambient {
-    animation: none !important;
-  }
-  .ui-title,
-  .ui-tagline {
-    opacity: 1 !important;
-  }
   .animate-slide-up,
   .animate-fade-in,
   .animate-fadeInUp {
     animation: none !important;
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ── SILVER CINEMA UI — shared controls for app pages ──
+
+   Form fields, segmented toggles, steppers, code tiles and headings
+   restyled to match the landing page language: charcoal canvas, sharp
+   rectangles, silver hairline wireframes, matte-white primary buttons
+   and high-contrast slate text. Applied to /create first, then the
+   other pages. All radii are 0 (strict rectangle), borders use white
+   alpha hairlines, and the only accent is the cool #0095ff glow.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Page heading — same Cinzel voice as the landing title, smaller */
+.film-heading {
+  font-family: var(--font-cinzel), "Cinzel", "Trajan Pro", Georgia, serif;
+  font-size: clamp(1.4rem, 5vw, 2.3rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 0 0 14px 0;
+  white-space: nowrap;
+  text-rendering: optimizeLegibility;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(0, 149, 255, 0.14);
+}
+
+/* Page subtitle — muted slate, wide tracking */
+.film-subtitle {
+  font-size: 0.9rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Sharp-cornered silver wireframe card (matches .rule-card-node) */
+.film-card {
+  width: 100%;
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.015);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Field label row: small caps tag + quiet icon */
+.film-field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #94a3b8;
+}
+
+.film-field-label svg {
+  color: #64748b;
+}
+
+/* Text input — sharp rectangle, hairline border, white text */
+.film-input {
+  width: 100%;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #fafafa;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.film-input::placeholder {
+  color: rgba(148, 163, 184, 0.55);
+}
+
+.film-input:focus {
+  border-color: rgba(0, 149, 255, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(0, 149, 255, 0.35),
+    0 0 18px rgba(0, 149, 255, 0.14);
+}
+
+/* Field hint text */
+.film-hint {
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+/* Segmented toggle — silver hairline track, solid-white active cell */
+.film-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.film-segment-btn {
+  border-radius: 0;
+  border: 1px solid transparent;
+  padding: 10px 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #a1a1aa;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.film-segment-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.film-segment-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #050507;
+}
+
+/* Stepper — sharp square buttons flanking a value plate */
+.film-stepper-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  color: #fafafa;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.film-stepper-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.film-stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.film-stepper-value {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 11px 16px;
+}
+
+.film-stepper-value b {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-stepper-value span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+/* Code digit tiles — scramble preview + revealed room code */
+.film-code-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.02);
+  color: #ffffff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 22px rgba(0, 149, 255, 0.08);
+}
+
+/* Error message — readable coral on charcoal */
+.film-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f87171;
+}
+
+/* Back / tertiary link — silver hairline pill */
+.film-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 8px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #cbd5e1;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.film-back-link:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffffff;
+}
+
+/* Icon plate — sharp square slate with a silver hairline */
+.film-icon-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: 0 0 26px rgba(0, 149, 255, 0.08);
+}
+
+.film-icon-plate svg {
+  color: #ffffff;
+}
+
+/* Thin divider used between card sections */
+.film-divider {
+  height: 1px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Primary CTA variants mirror the landing buttons */
+.film-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 0;
+  font-family: var(--font-sans), "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.film-cta-block {
+  width: 100%;
+}
+
+.film-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.film-cta-primary {
+  background-color: #ffffff;
+  color: #050507;
+  border: 1px solid #ffffff;
+}
+
+.film-cta-primary:hover:not(:disabled) {
+  background-color: #cbd5e1;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.film-cta-wireframe {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.film-cta-wireframe:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Code digit slot (join flow) — sharp square, silver hairline */
+.film-digit-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+  color: #ffffff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.film-digit-slot.is-filled {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px rgba(0, 149, 255, 0.12);
+}
+
+.film-digit-slot.is-active {
+  border-color: rgba(0, 149, 255, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(0, 149, 255, 0.3),
+    0 0 16px rgba(0, 149, 255, 0.14);
+}
+
+.film-digit-slot.is-error {
+  border-color: rgba(248, 113, 113, 0.7);
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+  animation: shake 0.4s ease-in-out;
+}
+
+.film-digit-slot .film-caret {
+  position: absolute;
+  inset-inline: 12px;
+  bottom: 9px;
+  height: 2px;
+  background: #0095ff;
+  animation: film-caret-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes film-caret-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Numeric keypad key — silver cell */
+.film-keypad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.02);
+  color: #fafafa;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.film-keypad-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.film-keypad-btn.is-action {
+  color: #cbd5e1;
+}
+
+.film-keypad-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }

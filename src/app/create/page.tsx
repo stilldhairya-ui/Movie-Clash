@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { ensureAnonAuth } from "@/lib/auth";
 import { resolveNickname } from "@/lib/names";
 import { AVATAR_COLORS } from "@/lib/constants";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 type Phase = "idle" | "generating" | "revealed";
 
@@ -66,22 +67,18 @@ function ToggleGroup({
 }) {
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center gap-2">
-        <span className="text-text-muted">{icon}</span>
-        <span className="text-sm font-semibold text-text-secondary">{label}</span>
+      <div className="film-field-label">
+        <span>{icon}</span>
+        <span>{label}</span>
       </div>
-      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-bg-deep/60 p-1">
+      <div className="film-segment">
         {options.map((opt) => {
           const active = value === opt.value;
           return (
             <button
               key={opt.value}
               onClick={() => onChange(opt.value)}
-              className={`rounded-lg px-3 py-2.5 text-xs font-bold transition-all duration-200 ${
-                active
-                  ? "bg-primary text-white shadow-lg shadow-primary/25"
-                  : "text-text-muted hover:text-text-secondary hover:bg-white/5"
-              }`}
+              className={`film-segment-btn ${active ? "is-active" : ""}`}
             >
               {opt.label}
             </button>
@@ -117,30 +114,28 @@ function NumberSelector({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center gap-2">
-        <span className="text-text-muted">{icon}</span>
-        <span className="text-sm font-semibold text-text-secondary">{label}</span>
+      <div className="film-field-label">
+        <span>{icon}</span>
+        <span>{label}</span>
       </div>
       <div className="flex items-center gap-3">
         <button
           onClick={decrease}
           disabled={value <= min}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+          className="film-stepper-btn"
+          aria-label={`Decrease ${label}`}
         >
           −
         </button>
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2.5">
-          <span className="text-xl font-black text-text-primary tabular-nums">
-            {value}
-          </span>
-          {suffix && (
-            <span className="ml-1.5 text-xs font-semibold text-text-muted">{suffix}</span>
-          )}
+        <div className="film-stepper-value">
+          <b>{value}</b>
+          {suffix && <span>{suffix}</span>}
         </div>
         <button
           onClick={increase}
           disabled={value >= max}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+          className="film-stepper-btn"
+          aria-label={`Increase ${label}`}
         >
           +
         </button>
@@ -268,29 +263,18 @@ export default function CreateRoomPage() {
   }, [phase, countdown, handleGoToRoom]);
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-12">
-      {/* Background Blobs */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute -top-32 -left-32 h-[350px] w-[350px] rounded-full bg-primary/20 blur-[120px] sm:h-[500px] sm:w-[500px]"
-          style={{ animation: "blob-move-1 20s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute -bottom-32 -right-32 h-[300px] w-[300px] rounded-full bg-neon/15 blur-[100px] sm:h-[450px] sm:w-[450px]"
-          style={{ animation: "blob-move-3 18s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute top-1/2 left-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary/10 blur-[100px]"
-          style={{ animation: "blob-move-2 24s ease-in-out infinite" }}
-        />
-      </div>
+    <div className="cinema-landing-stage">
+      {/* Edge spotlights + laser streaks — same atmosphere as the landing */}
+      <div className="spotlight-left" aria-hidden="true" />
+      <div className="spotlight-right" aria-hidden="true" />
+      <LaserBackground />
 
       {/* Content */}
-      <div className="relative z-10 flex w-full max-w-sm flex-col items-center">
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center">
         {/* Back Link */}
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 self-start rounded-xl px-3 py-2 text-sm text-text-secondary transition-all hover:bg-white/5 hover:text-text-primary"
+          className="film-back-link mb-10 self-start"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -302,31 +286,29 @@ export default function CreateRoomPage() {
         {phase === "idle" && (
           <div className="flex w-full flex-col items-center text-center animate-slide-up">
             {/* Icon */}
-            <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent shadow-2xl shadow-primary/30">
-              <svg className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="film-icon-plate mb-6 h-20 w-20">
+              <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
               </svg>
             </div>
 
-            <h1 className="mb-2 text-3xl font-black tracking-tight sm:text-4xl">
-              Create a Room
-            </h1>
-            <p className="mb-8 max-w-xs text-text-secondary">
+            <h1 className="film-heading">Create a Room</h1>
+            <p className="film-subtitle mb-8">
               Set up your game rules and generate a code to share with friends.
             </p>
 
             {/* Settings Form */}
-            <div className="mb-8 w-full rounded-3xl border border-border-subtle bg-bg-elevated/70 p-5 backdrop-blur-md sm:p-6">
+            <div className="film-card mb-8 p-5 sm:p-6">
               <div className="space-y-5">
                 {/* Nickname */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-text-muted">
+                  <div className="film-field-label">
+                    <span>
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                       </svg>
                     </span>
-                    <span className="text-sm font-semibold text-text-secondary">Your Nickname</span>
+                    <span>Your Nickname</span>
                   </div>
                   <input
                     type="text"
@@ -334,9 +316,9 @@ export default function CreateRoomPage() {
                     onChange={(e) => setNickname(e.target.value)}
                     placeholder="e.g. PopcornPirate"
                     maxLength={20}
-                    className="w-full rounded-xl border-2 border-border-subtle bg-bg-deep px-4 py-3 text-sm font-semibold text-text-primary placeholder:text-text-muted/50 focus:border-primary focus:outline-none"
+                    className="film-input"
                   />
-                  <p className="text-left text-[11px] text-text-muted">
+                  <p className="film-hint">
                     Leave blank for a random movie-themed name
                   </p>
                 </div>
@@ -373,7 +355,7 @@ export default function CreateRoomPage() {
                   }
                 />
 
-                <div className="h-px bg-border-subtle" />
+                <div className="film-divider" />
 
                 <NumberSelector
                   label="Starting Points"
@@ -422,7 +404,7 @@ export default function CreateRoomPage() {
             </div>
 
             {error && (
-              <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-danger">
+              <p className="film-error mb-5">
                 <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
@@ -433,27 +415,24 @@ export default function CreateRoomPage() {
             <button
               onClick={handleCreate}
               disabled={creating}
-              className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-accent px-8 py-5 text-lg font-bold text-white shadow-xl shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/40 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="film-cta film-cta-primary film-cta-block px-8 py-5"
             >
-              <span className="relative z-10 flex items-center justify-center gap-3">
-                {creating ? (
-                  <>
-                    <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                    Creating Room...
-                  </>
-                ) : (
-                  <>
-                    <svg className="h-6 w-6 transition-transform duration-300 group-hover:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Create Room
-                  </>
-                )}
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-accent to-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              {creating ? (
+                <>
+                  <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Creating Room...
+                </>
+              ) : (
+                <>
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Create Room
+                </>
+              )}
             </button>
           </div>
         )}
@@ -462,19 +441,22 @@ export default function CreateRoomPage() {
         {phase === "generating" && (
           <div className="flex flex-col items-center text-center animate-fade-in">
             {/* Spinner */}
-            <div className="mb-8 relative">
-              <div className="h-20 w-20 rounded-full border-4 border-border-subtle" />
-              <div className="absolute inset-0 h-20 w-20 animate-spin rounded-full border-4 border-transparent border-t-primary" />
-              <div className="absolute inset-2 h-16 w-16 animate-spin rounded-full border-4 border-transparent border-t-accent" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
+            <div className="relative mb-8">
+              <div className="h-20 w-20 rounded-full border-2 border-white/10" />
+              <div className="absolute inset-0 h-20 w-20 animate-spin rounded-full border-2 border-transparent border-t-white" />
+              <div
+                className="absolute inset-2 h-16 w-16 animate-spin rounded-full border-2 border-transparent border-t-white/50"
+                style={{ animationDirection: "reverse", animationDuration: "1.5s" }}
+              />
             </div>
 
-            <h2 className="mb-2 text-2xl font-black">Generating Code</h2>
-            <p className="text-text-secondary">Creating your unique room...</p>
+            <h2 className="film-heading">Generating Code</h2>
+            <p className="film-subtitle">Creating your unique room...</p>
 
             {/* Scramble preview */}
             <div className="mt-8 flex items-center gap-3">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="flex h-14 w-11 items-center justify-center rounded-xl border-2 border-border-subtle bg-bg-elevated text-2xl font-black text-text-muted sm:h-16 sm:w-14 sm:text-3xl">
+                <div key={i} className="film-code-tile h-14 w-11 text-2xl sm:h-16 sm:w-14 sm:text-3xl">
                   <ScrambleDigit delay={i * 120} final={code[i] ?? "0"} />
                 </div>
               ))}
@@ -486,21 +468,21 @@ export default function CreateRoomPage() {
         {phase === "revealed" && (
           <div className="flex flex-col items-center text-center animate-scale-in">
             {/* Checkmark */}
-            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-neon/15">
-              <svg className="h-8 w-8 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <div className="film-icon-plate mb-6 h-16 w-16">
+              <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             </div>
 
-            <h2 className="mb-1 text-2xl font-black">Room Created!</h2>
-            <p className="mb-8 text-text-secondary">Share this code with your friends</p>
+            <h2 className="film-heading">Room Created!</h2>
+            <p className="film-subtitle mb-8">Share this code with your friends</p>
 
             {/* Code Display */}
             <div className="mb-3 flex items-center gap-3 sm:gap-4">
               {code.split("").map((digit, i) => (
                 <div
                   key={i}
-                  className="flex h-18 w-14 items-center justify-center rounded-2xl border-2 border-primary bg-primary/10 text-4xl font-black text-text-primary shadow-[0_0_25px_rgba(124,58,237,0.3)] sm:h-22 sm:w-18 sm:text-5xl"
+                  className="film-code-tile h-18 w-14 text-4xl sm:h-22 sm:w-18 sm:text-5xl"
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
                   {digit}
@@ -511,11 +493,11 @@ export default function CreateRoomPage() {
             {/* Copy Button */}
             <button
               onClick={handleCopy}
-              className="mb-8 inline-flex items-center gap-2 rounded-xl bg-white/5 px-5 py-2.5 text-sm font-semibold text-text-secondary transition-all duration-300 hover:bg-white/10 hover:text-text-primary"
+              className="film-cta film-cta-wireframe mb-8 px-6 py-3"
             >
               {copied ? (
                 <>
-                  <svg className="h-4 w-4 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
                   Copied!
@@ -533,20 +515,17 @@ export default function CreateRoomPage() {
             {/* Join Room Button */}
             <button
               onClick={handleGoToRoom}
-              className="group relative mb-6 w-full overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-accent px-8 py-4 text-lg font-bold text-white shadow-xl shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/40 active:scale-[0.98]"
+              className="film-cta film-cta-primary film-cta-block mb-6 px-8 py-5"
             >
-              <span className="relative z-10 flex items-center justify-center gap-3">
-                Enter Waiting Room
-                <svg className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-accent to-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              Enter Waiting Room
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
             </button>
 
             {/* Auto-redirect countdown */}
-            <p className="text-xs text-text-muted">
-              Auto-joining in <span className="font-bold text-text-secondary">{countdown}</span>s
+            <p className="film-hint text-center">
+              Auto-joining in <span className="font-bold text-white">{countdown}</span>s
             </p>
           </div>
         )}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRealtimeRoom } from "@/hooks/useRealtimeRoom";
 import { startGame } from "@/app/actions/room";
 import { MAX_PLAYERS } from "@/lib/constants";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 /* ─── UI filter labels → lowercase DB values ───
    The buttons show capitalized labels ("Actor", "Bollywood", ...) but the
@@ -28,16 +29,24 @@ const INDUSTRY_DB_VALUES: Record<string, string> = {
 function AnimatedAvatar({
   avatar,
   color,
+  index,
   size = "md",
   isNew = false,
 }: {
   avatar: string;
   color: string;
+  index: number;
   size?: "sm" | "md";
   isNew?: boolean;
 }) {
   const dims = size === "sm" ? "h-10 w-10 text-lg" : "h-14 w-14 text-2xl";
   const ring = size === "sm" ? "h-12 w-12" : "h-16 w-16";
+
+  /* Deterministic per-player stagger (index + char sum) so the value is
+     identical on the server and during hydration — Math.random() here would
+     make the inline animationDelay attribute differ between the two and
+     throw a hydration error. */
+  const floatDelay = ((index * 7 + avatar.length) % 20) * 0.1;
 
   return (
     <div className="relative shrink-0">
@@ -52,7 +61,7 @@ function AnimatedAvatar({
         className={`relative ${dims} flex items-center justify-center rounded-full bg-gradient-to-br ${color} shadow-lg`}
         style={{
           animation: "avatar-float 3s ease-in-out infinite",
-          animationDelay: `${Math.random() * 2}s`,
+          animationDelay: `${floatDelay}s`,
         }}
       >
         <span className="drop-shadow-sm">{avatar}</span>
@@ -77,7 +86,7 @@ function PlayerRow({
 }) {
   return (
     <div
-      className={`group flex items-center gap-4 rounded-2xl border border-border-subtle bg-bg-elevated/60 px-4 py-3.5 backdrop-blur-sm transition-all duration-300 hover:border-border-default hover:bg-bg-elevated sm:px-5 ${
+      className={`film-card flex items-center gap-4 px-4 py-3.5 sm:px-5 ${
         isOnline ? "" : "opacity-60 saturate-50"
       }`}
       style={{
@@ -85,20 +94,20 @@ function PlayerRow({
         animationDelay: `${index * 100}ms`,
       }}
     >
-      <AnimatedAvatar avatar={player.avatar} color={player.color} isNew={isNew} />
+      <AnimatedAvatar avatar={player.avatar} color={player.color} index={index} isNew={isNew} />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-bold text-text-primary sm:text-[15px]">
+          <span className="truncate text-sm font-bold text-white sm:text-[15px]">
             {player.name}
           </span>
           {isYou && (
-            <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary-light">
+            <span className="shrink-0 rounded-sm border border-white/30 bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white">
               YOU
             </span>
           )}
           {player.is_host && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-secondary/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-secondary">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#0095ff]/40 bg-[#0095ff]/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0095ff]">
               <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
               </svg>
@@ -110,7 +119,7 @@ function PlayerRow({
           {!isOnline ? (
             <span className="text-text-muted/50">Offline</span>
           ) : player.is_ready ? (
-            <span className="text-neon/80">Ready to play</span>
+            <span className="text-[#0095ff]">Ready to play</span>
           ) : (
             "Preparing..."
           )}
@@ -123,8 +132,8 @@ function PlayerRow({
             !isOnline
               ? "bg-red-400/40"
               : player.is_ready
-                ? "bg-neon shadow-[0_0_10px_rgba(6,255,165,0.5)]"
-                : "bg-text-muted/20"
+                ? "bg-[#0095ff] shadow-[0_0_10px_rgba(0,149,255,0.5)]"
+                : "bg-text-muted/30"
           }`}
         />
       </div>
@@ -136,18 +145,18 @@ function PlayerRow({
 function EmptySlot({ index }: { index: number }) {
   return (
     <div
-      className="flex items-center gap-4 rounded-2xl border border-dashed border-white/[0.04] bg-white/[0.01] px-4 py-3.5 sm:px-5"
+      className="film-card flex items-center gap-4 border border-dashed border-white/10 bg-white/[0.01] px-4 py-3.5 sm:px-5"
       style={{
         animation: "slide-up 0.4s ease-out both",
         animationDelay: `${index * 100}ms`,
       }}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-white/10 bg-white/[0.02] sm:h-14 sm:w-14">
-        <svg className="h-5 w-5 text-text-muted/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-white/15 bg-white/[0.02] sm:h-14 sm:w-14">
+        <svg className="h-5 w-5 text-text-muted/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
       </div>
-      <span className="text-sm text-text-muted/30">Waiting for player...</span>
+      <span className="text-sm text-text-muted/40">Waiting for player...</span>
     </div>
   );
 }
@@ -321,10 +330,11 @@ export default function WaitingRoomPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border-subtle border-t-primary" />
-          <p className="text-sm text-text-muted">Loading room...</p>
+      <div className="cinema-landing-stage">
+        <LaserBackground />
+        <div className="relative z-10 flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-2 border-white/10 border-t-white" />
+          <p className="film-subtitle">Loading room...</p>
         </div>
       </div>
     );
@@ -332,20 +342,21 @@ export default function WaitingRoomPage() {
 
   if (!room) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-danger/15">
-            <svg className="h-8 w-8 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <div className="cinema-landing-stage">
+        <LaserBackground />
+        <div className="relative z-10 flex flex-col items-center gap-5 text-center">
+          <div className="film-icon-plate h-16 w-16">
+            <svg className="h-8 w-8 text-[#f87171]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
           </div>
-          <h2 className="text-xl font-black text-text-primary">Room Not Found</h2>
-          <p className="text-sm text-text-secondary">
+          <h2 className="film-heading">Room Not Found</h2>
+          <p className="film-subtitle">
             This room doesn&apos;t exist or has been closed.
           </p>
           <Link
             href="/join"
-            className="rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/25"
+            className="film-cta film-cta-primary px-8 py-4"
           >
             Join Another Room
           </Link>
@@ -355,48 +366,38 @@ export default function WaitingRoomPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center overflow-hidden px-4 py-6 sm:justify-center sm:py-10">
-      {/* ── Background ── */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-primary/20 blur-[140px] sm:h-[600px] sm:w-[600px]"
-          style={{ animation: "blob-move-1 20s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-accent/15 blur-[120px] sm:h-[550px] sm:w-[550px]"
-          style={{ animation: "blob-move-2 24s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute top-1/2 left-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-neon/8 blur-[100px]"
-          style={{ animation: "blob-move-3 18s ease-in-out infinite" }}
-        />
-      </div>
+    <div className="cinema-landing-stage">
+      <LaserBackground />
+      {/* Edge spotlights + laser streaks — same atmosphere as the landing */}
+      <div className="spotlight-left" aria-hidden="true" />
+      <div className="spotlight-right" aria-hidden="true" />
 
       {/* ── Content ── */}
-      <div className="relative z-10 flex w-full max-w-lg flex-col items-center">
+      <div className="relative z-10 m-auto flex w-full max-w-lg flex-col items-center">
         {/* Leave */}
         <button
           onClick={handleLeave}
           disabled={leaving}
-          className="mb-5 self-start rounded-xl px-3 py-2 text-sm text-text-muted transition-all hover:bg-white/5 hover:text-text-primary disabled:opacity-50"
+          className="film-back-link mb-5 self-start"
         >
-          {leaving ? "Leaving..." : "← Leave Room"}
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          {leaving ? "Leaving..." : "Leave Room"}
         </button>
 
         {/* ── Room Code Card ── */}
         <div className="mb-6 w-full animate-slide-up">
-          <div className="group relative overflow-hidden rounded-3xl border border-border-subtle bg-bg-elevated/80 p-6 text-center backdrop-blur-md transition-all duration-500 hover:border-primary/20 hover:shadow-[0_0_60px_rgba(124,58,237,0.08)] sm:p-8">
-            <div className="absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl transition-all duration-700 group-hover:w-64 group-hover:bg-primary/15" />
-
-            <p className="relative mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-text-muted">
+          <div className="film-card relative overflow-hidden p-6 text-center sm:p-8">
+            <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-text-muted">
               Room Code
             </p>
 
-            <div className="relative mb-5 flex items-center justify-center gap-2.5 sm:gap-3">
+            <div className="mb-5 flex items-center justify-center gap-2.5 sm:gap-3">
               {code.split("").map((digit, i) => (
                 <div
                   key={i}
-                  className="flex h-[72px] w-[60px] items-center justify-center rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/15 to-primary/5 text-4xl font-black text-text-primary shadow-[0_0_24px_rgba(124,58,237,0.15)] backdrop-blur-sm transition-all duration-300 hover:border-primary/60 hover:shadow-[0_0_32px_rgba(124,58,237,0.25)] sm:h-24 sm:w-[76px] sm:text-5xl"
+                  className="film-code-tile h-[72px] w-[60px] text-4xl sm:h-24 sm:w-[76px] sm:text-5xl"
                   style={{
                     animation: "scale-in 0.3s ease-out both",
                     animationDelay: `${i * 80}ms`,
@@ -407,14 +408,14 @@ export default function WaitingRoomPage() {
               ))}
             </div>
 
-            <div className="relative flex items-center justify-center gap-2.5">
+            <div className="flex items-center justify-center gap-2.5">
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-white/5 px-4 py-2.5 text-sm font-semibold text-text-secondary transition-all duration-300 hover:border-border-default hover:bg-white/10 hover:text-text-primary"
+                className="film-cta film-cta-wireframe px-4 py-2.5"
               >
                 {copied ? (
                   <>
-                    <svg className="h-4 w-4 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <svg className="h-4 w-4 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                     Copied!
@@ -431,11 +432,11 @@ export default function WaitingRoomPage() {
 
               <button
                 onClick={handleShare}
-                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-white/5 px-4 py-2.5 text-sm font-semibold text-text-secondary transition-all duration-300 hover:border-border-default hover:bg-white/10 hover:text-text-primary"
+                className="film-cta film-cta-wireframe px-4 py-2.5"
               >
                 {shared ? (
                   <>
-                    <svg className="h-4 w-4 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <svg className="h-4 w-4 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                     Shared!
@@ -457,19 +458,19 @@ export default function WaitingRoomPage() {
         <div className="mb-6 w-full animate-slide-up" style={{ animationDelay: "0.1s" }}>
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <h2 className="text-base font-bold text-text-primary">
+              <h2 className="text-base font-bold uppercase tracking-[0.2em] text-white">
                 Players
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary-light">
+              <span className="inline-flex items-center gap-1.5 border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-white">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-neon" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0095ff] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0095ff]" />
                 </span>
                 {playerCountDisplay}/{maxPlayers}
               </span>
             </div>
             {allReady && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/10 px-3 py-1 text-xs font-bold text-neon animate-scale-in">
+              <span className="inline-flex items-center gap-1.5 border border-[#0095ff]/40 bg-[#0095ff]/10 px-3 py-1 text-xs font-bold text-[#0095ff] animate-scale-in">
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
@@ -499,17 +500,17 @@ export default function WaitingRoomPage() {
         <div className="mb-6 w-full animate-slide-up" style={{ animationDelay: "0.15s" }}>
           <button
             onClick={() => setSettingsOpen(!settingsOpen)}
-            className="mb-4 flex w-full items-center justify-between rounded-2xl border border-border-subtle bg-bg-elevated/60 px-5 py-4 backdrop-blur-sm transition-all duration-300 hover:border-border-default hover:bg-bg-elevated"
+            className="film-card mb-4 flex w-full items-center justify-between px-5 py-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary-light">
+              <div className="film-icon-plate h-9 w-9">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
               <div className="text-left">
-                <span className="block text-sm font-bold text-text-primary">Room Settings</span>
+                <span className="block text-sm font-bold text-white">Room Settings</span>
                 <span className="text-xs text-text-muted">
                   {isHost ? "Customize the game rules" : "Host-controlled settings"}
                 </span>
@@ -540,17 +541,17 @@ export default function WaitingRoomPage() {
               opacity: settingsOpen ? 1 : 0,
             }}
           >
-            <div className="rounded-3xl border border-border-subtle bg-bg-elevated/70 p-5 backdrop-blur-md sm:p-6">
+            <div className="film-card p-5 sm:p-6">
               <div className="space-y-5">
                 {/* Gender Filter */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="film-field-label">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                     </svg>
-                    <span className="text-sm font-semibold text-text-secondary">Gender Filter</span>
+                    <span>Gender Filter</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-bg-deep/60 p-1">
+                  <div className="film-segment grid-cols-3">
                     {["Actor", "Actress", "Both"].map((opt) => {
                       const active = category === opt;
                       return (
@@ -558,12 +559,8 @@ export default function WaitingRoomPage() {
                           key={opt}
                           onClick={() => isHost && setCategory(opt)}
                           disabled={!isHost}
-                          className={`rounded-lg px-3 py-2.5 text-xs font-bold transition-all duration-200 ${
-                            active
-                              ? "bg-primary text-white shadow-lg shadow-primary/25"
-                              : isHost
-                                ? "text-text-muted hover:text-text-secondary hover:bg-white/5"
-                                : "text-text-muted/50 cursor-not-allowed"
+                          className={`film-segment-btn ${active ? "is-active" : ""} ${
+                            !isHost ? "disabled:opacity-50 disabled:cursor-not-allowed" : ""
                           }`}
                         >
                           {opt}
@@ -575,13 +572,13 @@ export default function WaitingRoomPage() {
 
                 {/* Industry */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="film-field-label">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 0v.375" />
                     </svg>
-                    <span className="text-sm font-semibold text-text-secondary">Industry</span>
+                    <span>Industry</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-bg-deep/60 p-1">
+                  <div className="film-segment grid-cols-3">
                     {["Bollywood", "Hollywood", "Both"].map((opt) => {
                       const active = industry === opt;
                       return (
@@ -589,12 +586,8 @@ export default function WaitingRoomPage() {
                           key={opt}
                           onClick={() => isHost && setIndustry(opt)}
                           disabled={!isHost}
-                          className={`rounded-lg px-3 py-2.5 text-xs font-bold transition-all duration-200 ${
-                            active
-                              ? "bg-primary text-white shadow-lg shadow-primary/25"
-                              : isHost
-                                ? "text-text-muted hover:text-text-secondary hover:bg-white/5"
-                                : "text-text-muted/50 cursor-not-allowed"
+                          className={`film-segment-btn ${active ? "is-active" : ""} ${
+                            !isHost ? "disabled:opacity-50 disabled:cursor-not-allowed" : ""
                           }`}
                         >
                           {opt}
@@ -604,32 +597,34 @@ export default function WaitingRoomPage() {
                   </div>
                 </div>
 
-                <div className="h-px bg-border-subtle" />
+                <div className="film-divider" />
 
                 {/* Starting Points */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="film-field-label">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="text-sm font-semibold text-text-secondary">Starting Points</span>
+                    <span>Starting Points</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => isHost && setInitialPoints(Math.max(10, initialPoints - 10))}
                       disabled={!isHost || initialPoints <= 10}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Decrease Starting Points"
                     >
                       −
                     </button>
-                    <div className="flex flex-1 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2.5">
-                      <span className="text-xl font-black text-text-primary tabular-nums">{initialPoints}</span>
-                      <span className="ml-1.5 text-xs font-semibold text-text-muted">pts</span>
+                    <div className="film-stepper-value">
+                      <b>{initialPoints}</b>
+                      <span>pts</span>
                     </div>
                     <button
                       onClick={() => isHost && setInitialPoints(Math.min(500, initialPoints + 10))}
                       disabled={!isHost || initialPoints >= 500}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Increase Starting Points"
                     >
                       +
                     </button>
@@ -638,27 +633,30 @@ export default function WaitingRoomPage() {
 
                 {/* Number of Rounds */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="film-field-label">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
                     </svg>
-                    <span className="text-sm font-semibold text-text-secondary">Number of Rounds</span>
+                    <span>Number of Rounds</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => isHost && setNumRounds(Math.max(3, numRounds - 1))}
                       disabled={!isHost || numRounds <= 3}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Decrease Number of Rounds"
                     >
                       −
                     </button>
-                    <div className="flex flex-1 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2.5">
-                      <span className="text-xl font-black text-text-primary tabular-nums">{numRounds}</span>
+                    <div className="film-stepper-value">
+                      <b>{numRounds}</b>
+                      <span>rounds</span>
                     </div>
                     <button
                       onClick={() => isHost && setNumRounds(Math.min(20, numRounds + 1))}
                       disabled={!isHost || numRounds >= 20}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Increase Number of Rounds"
                     >
                       +
                     </button>
@@ -667,28 +665,30 @@ export default function WaitingRoomPage() {
 
                 {/* Guess Time */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="film-field-label">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="text-sm font-semibold text-text-secondary">Guess Time</span>
+                    <span>Guess Time</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => isHost && setGuessTime(Math.max(10, guessTime - 5))}
                       disabled={!isHost || guessTime <= 10}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Decrease Guess Time"
                     >
                       −
                     </button>
-                    <div className="flex flex-1 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2.5">
-                      <span className="text-xl font-black text-text-primary tabular-nums">{guessTime}</span>
-                      <span className="ml-1.5 text-xs font-semibold text-text-muted">sec</span>
+                    <div className="film-stepper-value">
+                      <b>{guessTime}</b>
+                      <span>sec</span>
                     </div>
                     <button
                       onClick={() => isHost && setGuessTime(Math.min(120, guessTime + 5))}
                       disabled={!isHost || guessTime >= 120}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-lg font-bold text-text-secondary transition-all hover:border-border-default hover:bg-bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
+                      className="film-stepper-btn"
+                      aria-label="Increase Guess Time"
                     >
                       +
                     </button>
@@ -699,14 +699,14 @@ export default function WaitingRoomPage() {
               {isHost ? (
                 <button
                   onClick={handleSaveSettings}
-                  className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-5 py-3 text-sm font-bold text-primary-light transition-all duration-300 hover:bg-primary/20 hover:border-primary/50 hover:shadow-[0_0_20px_rgba(124,58,237,0.15)] active:scale-[0.98]"
+                  className="film-cta film-cta-primary film-cta-block mt-6 px-5 py-3"
                 >
                   {settingsSaved ? (
                     <>
-                      <svg className="h-4 w-4 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
-                      <span className="text-neon">Settings Saved!</span>
+                      Settings Saved!
                     </>
                   ) : (
                     <>
@@ -718,7 +718,7 @@ export default function WaitingRoomPage() {
                   )}
                 </button>
               ) : (
-                <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white/[0.03] px-5 py-3 text-xs text-text-muted">
+                <div className="film-hint mt-6 flex items-center justify-center gap-2 text-center">
                   <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
@@ -733,7 +733,7 @@ export default function WaitingRoomPage() {
         <div className="mb-5 h-8 w-full animate-slide-up" style={{ animationDelay: "0.15s" }}>
           {canStart ? (
             <div className="flex items-center justify-center gap-2 text-sm text-text-muted">
-              <div className="h-2 w-2 rounded-full bg-neon shadow-[0_0_6px_rgba(6,255,165,0.4)]" />
+              <div className="h-2 w-2 rounded-full bg-[#0095ff] shadow-[0_0_6px_rgba(0,149,255,0.4)]" />
               {allReady
                 ? "Everyone is ready!"
                 : "Waiting for players to ready up..."}
@@ -755,38 +755,40 @@ export default function WaitingRoomPage() {
             <button
               onClick={handleStart}
               disabled={!canStart || !allReady || starting}
-            className="group relative mb-6 w-full overflow-hidden rounded-2xl px-8 py-4.5 text-lg font-bold text-white shadow-xl transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed animate-slide-up sm:py-5"
-            style={{ animationDelay: "0.2s" }}
-          >
-            {starting ? (
-              <span className="relative z-10 flex items-center justify-center gap-3">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                Starting Game...
-              </span>
-            ) : canStart && allReady ? (
-              <>
-                <span className="relative z-10 flex items-center justify-center gap-3">
+              className={`film-cta film-cta-block mb-6 px-8 py-5 animate-slide-up ${
+                canStart && allReady && !starting ? "film-cta-primary" : "film-cta-wireframe"
+              }`}
+              style={
+                canStart && allReady && !starting
+                  ? {}
+                  : { color: "#94a3b8", opacity: 1, cursor: "not-allowed" }
+              }
+            >
+              {starting ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-current opacity-30 border-t-white" />
+                  Starting Game...
+                </>
+              ) : canStart && allReady ? (
+                <>
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
                   </svg>
                   Lights, Camera, Action!
-                </span>
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-neon to-emerald-500 shadow-[0_0_40px_rgba(6,255,165,0.3)] transition-shadow duration-300 group-hover:shadow-[0_0_60px_rgba(6,255,165,0.45)]" />
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-emerald-400 to-neon opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              </>
-            ) : (
-              <span className="flex items-center justify-center gap-3 text-text-muted">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
-                {playerCount < 2
-                  ? `Waiting for ${2 - playerCount} more player${2 - playerCount === 1 ? "" : "s"}`
-                  : "Waiting for everyone to ready up..."}
-              </span>
-            )}
+                </>
+              ) : (
+                <>
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                  {playerCount < 2
+                    ? `Waiting for ${2 - playerCount} more player${2 - playerCount === 1 ? "" : "s"}`
+                    : "Waiting for everyone to ready up..."}
+                </>
+              )}
             </button>
             {startError && (
-              <div className="mb-6 flex items-center justify-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-5 py-3 text-sm font-semibold text-danger animate-scale-in">
+              <div className="film-error mb-6 animate-scale-in">
                 <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
@@ -798,21 +800,18 @@ export default function WaitingRoomPage() {
           <button
             onClick={handleReadyToggle}
             disabled={readyToggling}
-            className={`mb-6 flex w-full items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-bold transition-all duration-300 active:scale-[0.98] animate-slide-up ${
-              me.is_ready
-                ? "border border-neon/40 bg-neon/10 text-neon shadow-[0_0_24px_rgba(6,255,165,0.15)]"
-                : "bg-gradient-to-r from-primary to-accent px-8 py-4 text-base text-white shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40"
+            className={`film-cta film-cta-block mb-6 px-8 py-4 animate-slide-up ${
+              me.is_ready ? "film-cta-wireframe" : "film-cta-primary"
             }`}
-            style={{ animationDelay: "0.2s" }}
           >
             {readyToggling ? (
               <>
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-current opacity-30 border-t-white" />
                 Please wait...
               </>
             ) : me.is_ready ? (
               <>
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg className="h-5 w-5 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
                 Ready! Waiting for the host to start
@@ -827,11 +826,8 @@ export default function WaitingRoomPage() {
             )}
           </button>
         ) : (
-          <div
-            className="mb-6 flex w-full items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-elevated/50 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm animate-slide-up"
-            style={{ animationDelay: "0.2s" }}
-          >
-            <svg className="h-5 w-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="film-card mb-6 flex w-full items-center justify-center gap-3 px-6 py-4 text-sm font-semibold text-text-secondary animate-slide-up">
+            <svg className="h-5 w-5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
             Only the host can start the game
@@ -839,8 +835,8 @@ export default function WaitingRoomPage() {
         )}
 
         {/* ── Rules ── */}
-        <div className="w-full rounded-2xl border border-border-subtle bg-bg-elevated/40 p-5 backdrop-blur-sm animate-slide-up" style={{ animationDelay: "0.25s" }}>
-          <h3 className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-text-muted">
+        <div className="film-card w-full p-5 animate-slide-up" style={{ animationDelay: "0.25s" }}>
+          <h3 className="film-field-label mb-3">
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
             </svg>

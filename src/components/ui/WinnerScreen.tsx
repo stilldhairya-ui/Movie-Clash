@@ -25,9 +25,9 @@ interface WinnerScreenProps {
 function ConfettiParticle({ index }: { index: number }) {
   const style = useMemo(() => {
     const colors = [
-      "#7c3aed", "#a78bfa", "#ec4899", "#f472b6",
-      "#f59e0b", "#fbbf24", "#06ffa5", "#22c55e",
-      "#ef4444", "#3b82f6", "#06b6d4", "#f97316",
+      "#ffffff", "#e2e8f0", "#94a3b8", "#0095ff",
+      "#cbd5e1", "#64748b", "#38bdf8", "#e4e4e7",
+      "#7dd3fc", "#a3a3a3", "#0ea5e9", "#d4d4d8",
     ];
     const shapes = ["square", "circle", "strip"];
     const shape = shapes[index % shapes.length];
@@ -161,11 +161,11 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
             showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
-          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-400/30 bg-gradient-to-b from-bg-elevated to-bg-base p-6 text-center backdrop-blur-md sm:p-8">
+          <div className="relative overflow-hidden border-2 border-white/12 bg-white/2 p-6 text-center backdrop-blur-md sm:p-8">
             {/* Radial glow behind champion */}
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-gradient-to-b from-amber-400/20 via-yellow-500/10 to-transparent blur-3xl" />
-              <div className="absolute left-1/2 top-12 h-32 w-32 -translate-x-1/2 rounded-full bg-gradient-to-b from-amber-300/25 to-transparent blur-xl" />
+              <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#0095ff]/15 via-[#0095ff]/5 to-transparent blur-3xl" />
+              <div className="absolute left-1/2 top-12 h-32 w-32 -translate-x-1/2 rounded-full bg-gradient-to-b from-white/10 to-transparent blur-xl" />
             </div>
 
             {/* Crown */}
@@ -176,7 +176,7 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
             >
               <div className="relative mx-auto inline-flex">
                 <Crown />
-                <div className="absolute -inset-2 rounded-full bg-amber-400/10 blur-lg" />
+                <div className="absolute -inset-2 rounded-full bg-[#0095ff]/10 blur-lg" />
               </div>
             </div>
 
@@ -186,7 +186,7 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
                 showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
               }`}
             >
-              <span className="inline-block rounded-full bg-amber-400/15 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-amber-400">
+              <span className="inline-block bg-white px-4 py-1.5 text-xs font-black uppercase tracking-widest text-[#050507]">
                 {isChampionYou ? "You Win!" : `${champion?.name} Wins!`}
               </span>
             </div>
@@ -205,12 +205,12 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
                   {champion?.avatar}
                 </div>
                 {/* Glow ring */}
-                <div className="absolute inset-0 -m-3 rounded-full bg-gradient-to-br from-amber-400/20 to-yellow-500/10 blur-xl" />
+                <div className="absolute inset-0 -m-3 rounded-full bg-gradient-to-br from-[#0095ff]/25 to-white/10 blur-xl" />
                 {/* Sparkle dots */}
                 {[0, 1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="absolute h-1.5 w-1.5 rounded-full bg-amber-300"
+                    className="absolute h-1.5 w-1.5 rounded-full bg-white"
                     style={{
                       top: `${20 + (i % 2) * 50}%`,
                       left: i < 2 ? "-8%" : "auto",
@@ -226,7 +226,7 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
             <h2
               className={`mb-1 text-2xl font-black tracking-tight sm:text-3xl transition-all duration-500 delay-500 ${
                 showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-              } ${isChampionYou ? "gradient-text" : "text-text-primary"}`}
+              } ${isChampionYou ? "text-white" : "text-text-primary"}`}
             >
               {isChampionYou ? "You" : champion?.name}
             </h2>
@@ -238,10 +238,10 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
               }`}
             >
               <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-2">
-                <svg className="h-4 w-4 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="h-4 w-4 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M18.75 4.236c.982.143 1.954.317 2.916.52A6.003 6.003 0 0016.27 9.728M18.75 4.236V4.5c0 2.108-.966 3.99-2.48 5.228m0 0a6.023 6.023 0 01-2.77.853m0 0l.003.011m-.003-.011a6.016 6.016 0 01-2.775-.854m0 0a6.022 6.022 0 01-2.48-5.228" />
                 </svg>
-                <span className="text-lg font-black tabular-nums text-secondary">{champion?.score}</span>
+                <span className="text-lg font-black tabular-nums text-white">{champion?.score}</span>
                 <span className="text-xs font-bold text-text-muted">points</span>
               </div>
             </div>
@@ -254,9 +254,9 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
             showRankings ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
           }`}
         >
-          <div className="rounded-2xl border border-border-subtle bg-bg-elevated/80 backdrop-blur-md">
+          <div className="border border-white/10 bg-white/2 backdrop-blur-md">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border-subtle px-5 py-3">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
               <h3 className="text-sm font-bold text-text-primary">Final Standings</h3>
               <span className="rounded-md bg-white/5 px-2.5 py-1 text-[10px] font-bold text-text-muted">
                 {totalRounds} rounds
@@ -272,9 +272,9 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
                     player.eliminated ? "opacity-50" : ""
                   } ${
                     player.isYou
-                      ? "bg-primary/8 border border-primary/15"
+                      ? "border border-[#0095ff]/20 bg-[#0095ff]/5"
                       : i === 0
-                        ? "bg-amber-400/5 border border-amber-400/10"
+                        ? "border border-white/10 bg-white/[0.03]"
                         : "border border-transparent hover:bg-white/3"
                   }`}
                   style={{
@@ -290,7 +290,7 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
                   {/* Avatar */}
                   <div className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${player.color} text-xl shadow-lg`}>
                     {player.eliminated ? (
-                      <svg className="h-5 w-5 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <svg className="h-5 w-5 text-[#f87171]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.25c-2.89 0-5.25 2.36-5.25 5.25v2.25a4.5 4.5 0 01-2.25 3.899v3.351a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25v-3.351a4.5 4.5 0 01-2.25-3.899V7.5c0-2.89-2.36-5.25-5.25-5.25z" />
                       </svg>
                     ) : (
@@ -301,22 +301,22 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
                   {/* Name */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className={`truncate text-sm font-bold ${player.isYou ? "text-primary-light" : "text-text-primary"}`}>
+                      <span className={`truncate text-sm font-bold ${player.isYou ? "text-[#0095ff]" : "text-text-primary"}`}>
                         {player.isYou ? "You" : player.name}
                       </span>
                       {player.isYou && (
-                        <span className="shrink-0 rounded bg-primary/15 px-1.5 py-0.5 text-[9px] font-black text-primary-light">
+                        <span className="shrink-0 rounded bg-[#0095ff]/15 px-1.5 py-0.5 text-[9px] font-black text-[#0095ff]">
                           YOU
                         </span>
                       )}
                       {player.eliminated && (
-                        <span className="shrink-0 rounded bg-danger/15 px-1.5 py-0.5 text-[9px] font-black text-danger">
+                        <span className="shrink-0 rounded bg-[#f87171]/15 px-1.5 py-0.5 text-[9px] font-black text-[#f87171]">
                           ELIMINATED
                         </span>
                       )}
                     </div>
                     {i === 0 && (
-                      <span className="text-[10px] font-bold text-amber-400">Champion</span>
+                      <span className="text-[10px] font-bold text-[#0095ff]">Champion</span>
                     )}
                     {i === 1 && (
                       <span className="text-[10px] font-bold text-gray-400">Runner-up</span>
@@ -325,7 +325,7 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
 
                   {/* Score */}
                   <div className="text-right">
-                    <span className={`tabular-nums text-lg font-black ${i === 0 ? "text-secondary" : "text-text-primary"}`}>
+                    <span className={`tabular-nums text-lg font-black ${i === 0 ? "text-white" : "text-text-primary"}`}>
                       {player.score}
                     </span>
                     <span className="ml-1 text-[10px] font-bold text-text-muted">pts</span>
@@ -345,22 +345,18 @@ export function WinnerScreen({ players, totalRounds, onPlayAgain }: WinnerScreen
           {/* Play Again */}
           <button
             onClick={onPlayAgain}
-            className="group relative w-full overflow-hidden rounded-2xl px-8 py-4 text-lg font-bold text-white shadow-xl transition-all duration-300 active:scale-[0.98]"
+            className="film-cta film-cta-primary film-cta-block px-8 py-4 text-lg"
           >
-            <span className="relative z-10 flex items-center justify-center gap-3">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
-              </svg>
-              Play Again
-            </span>
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary to-accent shadow-[0_0_30px_rgba(124,58,237,0.3)] transition-shadow duration-300 group-hover:shadow-[0_0_50px_rgba(124,58,237,0.45)]" />
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-accent to-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+            </svg>
+            Play Again
           </button>
 
           {/* Return Home */}
           <Link
             href="/"
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-elevated/80 px-8 py-4 text-lg font-bold text-text-primary backdrop-blur-sm transition-all duration-300 hover:border-border-default hover:bg-bg-surface hover:scale-[1.01] active:scale-[0.99]"
+            className="film-cta film-cta-wireframe film-cta-block px-8 py-4 text-lg"
           >
             <svg className="h-5 w-5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />

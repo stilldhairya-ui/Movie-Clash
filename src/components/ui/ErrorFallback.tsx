@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 export function ErrorFallback({
   error,
@@ -14,16 +15,17 @@ export function ErrorFallback({
   homeLink?: string;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4">
+    <div className="cinema-landing-stage relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-danger/15 blur-[140px]" />
-        <div className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-danger/10 blur-[120px]" />
+        <LaserBackground />
+        <div className="spotlight-left" />
+        <div className="spotlight-right" />
       </div>
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
-        <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-danger/15">
+        <div className="film-icon-plate mb-6 h-20 w-20 text-[#f87171]">
           <svg
-            className="h-10 w-10 text-danger"
+            className="h-10 w-10 text-[#f87171]"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -37,7 +39,7 @@ export function ErrorFallback({
           </svg>
         </div>
 
-        <h1 className="mb-2 text-2xl font-black text-text-primary">{title}</h1>
+        <h1 className="film-heading mb-2 text-2xl">{title}</h1>
         <p className="mb-6 max-w-sm text-sm text-text-secondary">
           An unexpected error occurred. Please try again or return to the home page.
         </p>
@@ -52,14 +54,14 @@ export function ErrorFallback({
           {reset && (
             <button
               onClick={reset}
-              className="rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/40 active:scale-[0.98]"
+              className="film-cta film-cta-primary px-6 py-3 text-sm"
             >
               Try Again
             </button>
           )}
           <Link
             href={homeLink}
-            className="rounded-xl border border-border-subtle bg-white/5 px-6 py-3 text-sm font-bold text-text-secondary transition-all hover:bg-white/10 hover:text-text-primary"
+            className="film-cta film-cta-wireframe px-6 py-3 text-sm"
           >
             Go Home
           </Link>

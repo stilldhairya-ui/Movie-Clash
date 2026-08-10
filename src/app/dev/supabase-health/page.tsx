@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 // ── Production Guard ────────────────────────────────────────────────────────
 
@@ -49,13 +50,13 @@ function fmtMs(ms: number): string {
 function statusColor(s: Status): string {
   switch (s) {
     case "pass":
-      return "text-success";
+      return "text-[#0095ff]";
     case "fail":
-      return "text-danger";
+      return "text-[#f87171]";
     case "warn":
-      return "text-secondary";
+      return "text-[#f59e0b]";
     case "running":
-      return "text-primary-light";
+      return "text-[#0095ff]";
     default:
       return "text-text-muted";
   }
@@ -79,15 +80,15 @@ function statusIcon(s: Status): string {
 function statusBg(s: Status): string {
   switch (s) {
     case "pass":
-      return "bg-success/10 border-success/20";
+      return "bg-[#0095ff]/10 border-[#0095ff]/20";
     case "fail":
-      return "bg-danger/10 border-danger/20";
+      return "bg-[#f87171]/10 border-[#f87171]/20";
     case "warn":
-      return "bg-secondary/10 border-secondary/20";
+      return "bg-[#f59e0b]/10 border-[#f59e0b]/20";
     case "running":
-      return "bg-primary/10 border-primary/20";
+      return "bg-[#0095ff]/10 border-[#0095ff]/20";
     default:
-      return "bg-white/[0.02] border-border-subtle";
+      return "bg-white/[0.02] border-white/10";
   }
 }
 
@@ -116,8 +117,8 @@ function CheckRow({ check }: { check: CheckResult }) {
         </div>
         <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">{check.detail}</p>
         {check.fix && (
-          <div className="mt-2 rounded-lg bg-danger/5 px-3 py-2 text-[11px] leading-relaxed text-danger/80">
-            <span className="font-bold text-danger">Fix:</span> {check.fix}
+          <div className="mt-2 rounded-lg bg-[#f87171]/5 px-3 py-2 text-[11px] leading-relaxed text-[#f87171]/80">
+            <span className="font-bold text-[#f87171]">Fix:</span> {check.fix}
           </div>
         )}
       </div>
@@ -129,15 +130,15 @@ function CheckRow({ check }: { check: CheckResult }) {
 
 function TableRow({ t }: { t: TableCount }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-white/[0.02] px-4 py-2.5">
+    <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-4 py-2.5">
       <div className="flex items-center gap-2.5">
         <span
-          className={`h-2 w-2 rounded-full ${t.error ? "bg-danger" : t.count === 0 ? "bg-secondary" : "bg-success"}`}
+          className={`h-2 w-2 rounded-full ${t.error ? "bg-[#f87171]" : t.count === 0 ? "bg-[#f59e0b]" : "bg-[#0095ff]"}`}
         />
         <span className="text-sm font-medium text-text-primary">{t.name}</span>
       </div>
       {t.error ? (
-        <span className="text-xs text-danger">{t.error}</span>
+        <span className="text-xs text-[#f87171]">{t.error}</span>
       ) : (
         <span className="text-sm font-bold tabular-nums text-text-secondary">{t.count}</span>
       )}
@@ -151,7 +152,7 @@ function AccessDenied() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="text-center">
-        <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-danger/15 text-danger">
+        <div className="mb-4 inline-flex h-16 w-16 items-center justify-center border-2 border-[#f87171]/30 bg-[#f87171]/10 text-[#f87171]">
           <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
@@ -390,24 +391,25 @@ function HealthCheck() {
         : "pending";
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:py-12">
+    <div className="cinema-landing-stage relative min-h-screen overflow-hidden px-4 py-8 sm:py-12">
       {/* Background */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-primary/15 blur-[140px]" />
-        <div className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-accent/10 blur-[120px]" />
+        <LaserBackground />
+        <div className="spotlight-left" />
+        <div className="spotlight-right" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-2xl">
         {/* Header */}
         <div className="mb-8 animate-slide-up">
           <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary-light">
+            <div className="film-icon-plate h-10 w-10">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-text-primary">
+              <h1 className="film-heading text-2xl">
                 Supabase Health Check
               </h1>
               <p className="text-sm text-text-muted">
@@ -420,21 +422,21 @@ function HealthCheck() {
         {/* Overall Status Badge */}
         <div className="mb-6 animate-slide-up" style={{ animationDelay: "0.05s" }}>
           <div
-            className={`flex items-center justify-between rounded-2xl border px-5 py-4 ${
+            className={`flex items-center justify-between border px-5 py-4 ${
               overallStatus === "pass"
-                ? "border-success/20 bg-success/5"
+                ? "border-[#0095ff]/20 bg-[#0095ff]/5"
                 : overallStatus === "fail"
-                  ? "border-danger/20 bg-danger/5"
-                  : "border-border-subtle bg-white/[0.02]"
+                  ? "border-[#f87171]/20 bg-[#f87171]/5"
+                  : "border-white/10 bg-white/2"
             }`}
           >
             <div className="flex items-center gap-3">
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${
                   overallStatus === "pass"
-                    ? "bg-success/20 text-success"
+                    ? "bg-[#0095ff]/20 text-[#0095ff]"
                     : overallStatus === "fail"
-                      ? "bg-danger/20 text-danger"
+                      ? "bg-[#f87171]/20 text-[#f87171]"
                       : "bg-white/5 text-text-muted"
                 }`}
               >
@@ -458,11 +460,11 @@ function HealthCheck() {
             <button
               onClick={runChecks}
               disabled={running}
-              className="rounded-xl border border-border-subtle bg-white/5 px-4 py-2 text-xs font-bold text-text-secondary transition-all hover:border-border-default hover:bg-white/10 hover:text-text-primary disabled:opacity-40"
+              className="border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-text-secondary transition-all hover:border-white/30 hover:bg-white/10 hover:text-text-primary disabled:opacity-40"
             >
               {running ? (
                 <span className="flex items-center gap-2">
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary-light border-t-transparent" />
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-white" />
                   Running
                 </span>
               ) : (
@@ -485,7 +487,7 @@ function HealthCheck() {
               <CheckRow key={c.label} check={c} />
             ))}
             {envChecks.length === 0 && (
-              <div className="rounded-xl border border-border-subtle bg-white/[0.02] px-4 py-3 text-xs text-text-muted">
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-xs text-text-muted">
                 Waiting to run checks\u2026
               </div>
             )}
@@ -517,7 +519,7 @@ function HealthCheck() {
 
           {/* Summary */}
           {tables.length > 0 && tables.some((t) => t.count != null) && (
-            <div className="mb-3 flex items-center gap-4 rounded-xl border border-border-subtle bg-white/[0.02] px-4 py-2.5">
+            <div className="mb-3 flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-2.5">
               <span className="text-xs text-text-muted">Total records:</span>
               <span className="text-sm font-bold tabular-nums text-text-primary">
                 {tables.reduce((sum, t) => sum + (t.count ?? 0), 0)}
@@ -533,7 +535,7 @@ function HealthCheck() {
               <TableRow key={t.name} t={t} />
             ))}
             {tables.length === 0 && (
-              <div className="rounded-xl border border-border-subtle bg-white/[0.02] px-4 py-3 text-xs text-text-muted">
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-xs text-text-muted">
                 Waiting to run checks\u2026
               </div>
             )}

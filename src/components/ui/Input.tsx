@@ -27,14 +27,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={id}
-            className={`w-full rounded-2xl border border-border-subtle bg-bg-elevated px-4 py-3 text-text-primary placeholder:text-text-muted 
-              transition-all duration-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:shadow-[0_0_20px_rgba(124,58,237,0.15)]
-              hover:border-border-default ${icon ? "pl-12" : ""} ${className}`}
+            className={`w-full rounded-none border border-white/20 bg-white/2 px-4 py-3 text-white placeholder:text-text-muted 
+              transition-all duration-300 focus:border-[#0095ff]/60 focus:outline-none focus:shadow-[0_0_0_1px_rgba(0,149,255,0.35),0_0_20px_rgba(0,149,255,0.15)]
+              hover:border-white/30 ${icon ? "pl-12" : ""} ${className}`}
             {...props}
           />
         </div>
         {error && (
-          <p className="text-sm font-medium text-danger">{error}</p>
+          <p className="text-sm font-medium text-[#f87171]">{error}</p>
         )}
       </div>
     );

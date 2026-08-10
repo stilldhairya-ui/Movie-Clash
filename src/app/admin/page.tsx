@@ -7,6 +7,7 @@ import { verifyAdminPassword } from "@/app/actions/auth";
 import { cleanupStaleRooms } from "@/app/actions/cleanup";
 import type { ImportResult, AdminStats, ResetSuspiciousResult } from "@/app/actions/admin";
 import type { SyncProgress } from "@/lib/tmdb";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 // ── Stat Card ──────────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-elevated/60 px-4 py-4 backdrop-blur-sm">
+    <div className="film-card px-4 py-4">
       <div className="mb-2 flex items-center gap-2">
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-text-muted">
           {icon}
@@ -281,35 +282,36 @@ export default function AdminPage() {
   }, [handleCheckSync]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:py-12">
+    <div className="cinema-landing-stage relative min-h-screen overflow-hidden px-4 py-8 sm:py-12">
       {/* Background */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-primary/15 blur-[140px]" />
-        <div className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-accent/10 blur-[120px]" />
+        <LaserBackground />
+        <div className="spotlight-left" />
+        <div className="spotlight-right" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-2xl">
         {authLoading ? (
           <div className="flex min-h-[50vh] items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary-light border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
           </div>
         ) : !authenticated ? (
           <div className="flex min-h-[50vh] flex-col items-center justify-center">
             <div className="mb-8 animate-slide-up text-center">
               <Link
                 href="/"
-                className="mb-4 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-text-muted transition-all hover:bg-white/5 hover:text-text-primary"
+                className="film-back-link mb-4 text-sm"
               >
                 ← Back
               </Link>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary-light">
+                <div className="film-icon-plate h-10 w-10">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
                 </div>
                 <div>
-                  <h1 className="text-2xl font-black tracking-tight text-text-primary">
+                  <h1 className="film-heading text-2xl">
                     Admin Access
                   </h1>
                   <p className="text-sm text-text-muted">
@@ -325,15 +327,15 @@ export default function AdminPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Admin password"
                 autoFocus
-                className="mb-3 w-full rounded-xl border border-border-subtle bg-bg-elevated/60 px-4 py-3 text-center text-sm text-text-primary placeholder-text-muted backdrop-blur-sm focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
+                className="film-input mb-3 w-full px-4 py-3 text-center text-sm"
               />
               {authError && (
-                <p className="mb-3 text-center text-xs text-danger">Incorrect password</p>
+                <p className="mb-3 text-center text-xs text-[#f87171]">Incorrect password</p>
               )}
               <button
                 type="submit"
                 disabled={authSubmitting || !password}
-                className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+                className="film-cta film-cta-primary film-cta-block px-4 py-3 text-sm"
               >
                 {authSubmitting ? "Verifying..." : "Enter Dashboard"}
               </button>
@@ -345,18 +347,18 @@ export default function AdminPage() {
             <div className="mb-8 animate-slide-up">
           <Link
             href="/"
-            className="mb-4 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-text-muted transition-all hover:bg-white/5 hover:text-text-primary"
+            className="film-back-link mb-4 text-sm"
           >
             ← Back
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary-light">
+            <div className="film-icon-plate h-10 w-10">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-text-primary">
+              <h1 className="film-heading text-2xl">
                 Admin Dashboard
               </h1>
               <p className="text-sm text-text-muted">
@@ -378,7 +380,7 @@ export default function AdminPage() {
           {statsLoading ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl border border-border-subtle bg-white/[0.02]" />
+              <div key={i} className="h-24 animate-pulse border border-white/10 bg-white/2" />
               ))}
             </div>
           ) : stats ? (
@@ -386,7 +388,7 @@ export default function AdminPage() {
               <StatCard
                 label="Total Celebrities"
                 value={stats.totalCelebrities}
-                color="text-primary-light"
+                color="text-[#0095ff]"
                 icon={
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -432,7 +434,7 @@ export default function AdminPage() {
               <StatCard
                 label="Unsynced TMDb"
                 value={stats.unsyncedProfiles}
-                color="text-secondary"
+                color="text-[#f59e0b]"
                 icon={
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -442,7 +444,7 @@ export default function AdminPage() {
               <StatCard
                 label="Synced TMDb"
                 value={stats.syncedProfiles}
-                color="text-neon"
+                color="text-[#0095ff]"
                 icon={
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -452,7 +454,7 @@ export default function AdminPage() {
               <StatCard
                 label="Total Titles"
                 value={stats.totalTitles}
-                color="text-primary-light"
+                color="text-[#0095ff]"
                 icon={
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3.375 19.5h10.125m-10.125 0a3.375 3.375 0 01-3.375-3.375M19.5 15.75h-10.125m10.125 0a3.375 3.375 0 003.375-3.375m-13.5 0V6.375m0 0A3.375 3.375 0 019 3h7.5a3.375 3.375 0 013.375 3.375m0 0V19.5m-13.5 0h13.5" />
@@ -462,7 +464,7 @@ export default function AdminPage() {
               <StatCard
                 label="Credits in DB"
                 value={stats.totalPersonTitles}
-                color="text-secondary"
+                color="text-[#f59e0b]"
                 icon={
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-4.263a4.5 4.5 0 00-6.364-6.364L5.25 8.25M13.19 8.688l-3.536 3.536m5.02 0l3.536-3.536" />
@@ -488,10 +490,10 @@ export default function AdminPage() {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onClick={() => fileInputRef.current?.click()}
-            className={`group relative cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-all duration-300 ${
+            className={`group relative cursor-pointer overflow-hidden border-2 border-dashed px-6 py-10 text-center transition-all duration-300 ${
               dragOver
-                ? "border-primary bg-primary/5 shadow-[0_0_30px_rgba(124,58,237,0.15)]"
-                : "border-border-subtle hover:border-primary/40 hover:bg-white/[0.02]"
+                ? "border-[#0095ff]/50 bg-[#0095ff]/5 shadow-[0_0_30px_rgba(0,149,255,0.15)]"
+                : "border-white/15 hover:border-[#0095ff]/40 hover:bg-white/[0.02]"
             }`}
           >
             <input
@@ -504,12 +506,12 @@ export default function AdminPage() {
             />
             <div className="flex flex-col items-center gap-3">
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-colors ${
-                  dragOver ? "bg-primary/20 text-primary-light" : "bg-white/5 text-text-muted group-hover:bg-primary/10 group-hover:text-primary-light"
+                className={`flex h-14 w-14 items-center justify-center border-2 border-white/10 transition-colors ${
+                  dragOver ? "bg-[#0095ff]/15 text-[#0095ff]" : "bg-white/5 text-text-muted group-hover:bg-[#0095ff]/10 group-hover:text-[#0095ff]"
                 }`}
               >
                 {importing ? (
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary-light border-t-transparent" />
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-white" />
                 ) : (
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
@@ -534,45 +536,45 @@ export default function AdminPage() {
           {/* Import Result */}
           {importResult && (
             <div
-              className="mt-4 rounded-2xl border border-border-subtle bg-bg-elevated/60 p-5 backdrop-blur-sm"
+              className="film-card mt-4 p-5"
               style={{ animation: "slide-up 0.4s ease-out both" }}
             >
               <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
                 {importResult.errors.length === 0 ? (
-                  <span className="text-neon">Import Complete</span>
+                  <span className="text-[#0095ff]">Import Complete</span>
                 ) : (
-                  <span className="text-secondary">Import Complete with Errors</span>
+                  <span className="text-[#f59e0b]">Import Complete with Errors</span>
                 )}
               </h3>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-xl bg-white/[0.03] px-4 py-2.5">
+                <div className="flex items-center justify-between border border-white/10 bg-white/[0.03] px-4 py-2.5">
                   <span className="text-xs text-text-muted">Total rows processed</span>
                   <span className="text-sm font-bold tabular-nums text-text-primary">{importResult.totalRows}</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-neon/5 px-4 py-2.5">
-                  <span className="flex items-center gap-1.5 text-xs text-neon/80">
+                <div className="flex items-center justify-between border border-[#0095ff]/15 bg-[#0095ff]/5 px-4 py-2.5">
+                  <span className="flex items-center gap-1.5 text-xs text-[#0095ff]">
                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                     Imported
                   </span>
-                  <span className="text-sm font-bold tabular-nums text-neon">{importResult.imported}</span>
+                  <span className="text-sm font-bold tabular-nums text-[#0095ff]">{importResult.imported}</span>
                 </div>
                 {importResult.duplicatesSkipped > 0 && (
-                  <div className="flex items-center justify-between rounded-xl bg-secondary/5 px-4 py-2.5">
-                    <span className="flex items-center gap-1.5 text-xs text-secondary/80">
+                  <div className="flex items-center justify-between border border-[#f59e0b]/15 bg-[#f59e0b]/5 px-4 py-2.5">
+                    <span className="flex items-center gap-1.5 text-xs text-[#f59e0b]">
                       <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                       </svg>
                       Duplicates skipped
                     </span>
-                    <span className="text-sm font-bold tabular-nums text-secondary">{importResult.duplicatesSkipped}</span>
+                    <span className="text-sm font-bold tabular-nums text-[#f59e0b]">{importResult.duplicatesSkipped}</span>
                   </div>
                 )}
                 {importResult.errors.length > 0 && (
-                  <div className="rounded-xl bg-danger/5 px-4 py-2.5">
-                    <div className="flex items-center gap-1.5 text-xs text-danger/80">
+                  <div className="border border-[#f87171]/15 bg-[#f87171]/5 px-4 py-2.5">
+                    <div className="flex items-center gap-1.5 text-xs text-[#f87171]">
                       <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866 1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                       </svg>
@@ -580,7 +582,7 @@ export default function AdminPage() {
                     </div>
                     <ul className="mt-2 space-y-1">
                       {importResult.errors.map((err, i) => (
-                        <li key={i} className="text-[11px] leading-relaxed text-danger/70">
+                        <li key={i} className="text-[11px] leading-relaxed text-[#f87171]/80">
                           {err}
                         </li>
                       ))}
@@ -600,10 +602,9 @@ export default function AdminPage() {
             </svg>
             Expected CSV Format
           </h2>
-          <div className="rounded-2xl border border-border-subtle bg-bg-elevated/40 p-5 backdrop-blur-sm">
+          <div className="film-card p-5">
             <div className="mb-3 overflow-x-auto">
-              <pre className="text-xs text-text-secondary">
-{`actor_name,gender,industry
+              <pre className="text-xs text-text-secondary">{`actor_name,gender,industry
 Aamir Khan,Male,Bollywood
 Alia Bhatt,female,Bollywood
 Leonardo DiCaprio,Male,Hollywood`}
@@ -626,7 +627,7 @@ Leonardo DiCaprio,Male,Hollywood`}
             </svg>
             Build Movie Database
           </h2>
-          <div className="rounded-2xl border border-border-subtle bg-bg-elevated/40 p-5 backdrop-blur-sm">
+          <div className="film-card p-5">
             <p className="mb-4 text-sm text-text-secondary">
               Sync all celebrity filmographies from TMDb into the local database.
               This is required for gameplay — answers are validated against local titles, not live TMDb.
@@ -639,7 +640,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                 <>
                   <button
                     onClick={handleStartSync}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90"
+                    className="inline-flex items-center gap-2 border border-white bg-white px-4 py-2.5 text-sm font-bold text-[#050507] transition-all hover:bg-[#cbd5e1] hover:border-[#cbd5e1]"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -648,7 +649,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                   </button>
                   <button
                     onClick={handleStartForceSync}
-                    className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary-light transition-all hover:bg-primary/20 hover:border-primary/60"
+                    className="inline-flex items-center gap-2 border border-[#0095ff]/40 bg-[#0095ff]/10 px-4 py-2.5 text-sm font-bold text-[#0095ff] transition-all hover:bg-[#0095ff]/20 hover:border-[#0095ff]/60"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
@@ -657,7 +658,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                   </button>
                   <button
                     onClick={handleRetrySync}
-                    className="inline-flex items-center gap-2 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-2.5 text-sm font-bold text-secondary transition-all hover:bg-secondary/20 hover:border-secondary/50"
+                    className="inline-flex items-center gap-2 border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-4 py-2.5 text-sm font-bold text-[#f59e0b] transition-all hover:bg-[#f59e0b]/20 hover:border-[#f59e0b]/50"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -667,10 +668,10 @@ Leonardo DiCaprio,Male,Hollywood`}
                   <button
                     onClick={handleResetSuspiciousSyncs}
                     disabled={resetRunning || syncRunning}
-                    className="inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm font-bold text-danger transition-all hover:bg-danger/20 hover:border-danger/50 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 border border-[#f87171]/30 bg-[#f87171]/10 px-4 py-2.5 text-sm font-bold text-[#f87171] transition-all hover:bg-[#f87171]/20 hover:border-[#f87171]/50 disabled:opacity-50"
                   >
                     {resetRunning ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-danger/30 border-t-danger" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#f87171]/30 border-t-[#f87171]" />
                     ) : (
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -680,7 +681,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                   </button>
                   <button
                     onClick={handleCheckSync}
-                    className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-white/5 px-4 py-2.5 text-sm font-bold text-text-secondary transition-all hover:bg-white/10"
+                    className="inline-flex items-center gap-2 border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-text-secondary transition-all hover:bg-white/10"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -692,7 +693,7 @@ Leonardo DiCaprio,Male,Hollywood`}
               ) : (
                 <button
                   onClick={handleCancelSync}
-                  className="inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm font-bold text-danger transition-all hover:bg-danger/20 hover:border-danger/50"
+                  className="inline-flex items-center gap-2 border border-[#f87171]/30 bg-[#f87171]/10 px-4 py-2.5 text-sm font-bold text-[#f87171] transition-all hover:bg-[#f87171]/20 hover:border-[#f87171]/50"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -706,7 +707,7 @@ Leonardo DiCaprio,Male,Hollywood`}
             {resetResult && (
               <div className="mb-4 rounded-xl bg-white/[0.03] px-4 py-3">
                 {resetResult.reset > 0 ? (
-                  <p className="text-sm text-secondary">
+                  <p className="text-sm text-[#f59e0b]">
                     Reset {resetResult.reset} suspicious sync record{resetResult.reset !== 1 ? "s" : ""} to pending
                     (cleared last_synced). They will be re-synced.
                   </p>
@@ -743,7 +744,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                             : ""}
                   </span>
                   {syncProgress.status === "running" && (
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-light/30 border-t-primary-light" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
                   )}
                 </div>
                 {syncProgress.totalPeople > 0 && (
@@ -754,7 +755,7 @@ Leonardo DiCaprio,Male,Hollywood`}
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#0095ff] to-white transition-all duration-500"
                         style={{ width: `${(syncProgress.processedPeople / syncProgress.totalPeople) * 100}%` }}
                       />
                     </div>
@@ -763,19 +764,19 @@ Leonardo DiCaprio,Male,Hollywood`}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg bg-white/[0.03] px-3 py-2">
                     <span className="text-text-muted">New titles: </span>
-                    <span className="font-bold text-neon">{syncProgress.newTitles}</span>
+                    <span className="font-bold text-[#0095ff]">{syncProgress.newTitles}</span>
                   </div>
                   <div className="rounded-lg bg-white/[0.03] px-3 py-2">
                     <span className="text-text-muted">Credits added: </span>
-                    <span className="font-bold text-primary-light">{syncProgress.personTitlesCreated}</span>
+                    <span className="font-bold text-[#0095ff]">{syncProgress.personTitlesCreated}</span>
                   </div>
                   <div className="rounded-lg bg-white/[0.03] px-3 py-2">
                     <span className="text-text-muted">Completed: </span>
-                    <span className="font-bold text-neon">{syncProgress.succeeded}</span>
+                    <span className="font-bold text-[#0095ff]">{syncProgress.succeeded}</span>
                   </div>
                   <div className="rounded-lg bg-white/[0.03] px-3 py-2">
                     <span className="text-text-muted">Failed: </span>
-                    <span className="font-bold text-danger">{syncProgress.failed}</span>
+                    <span className="font-bold text-[#f87171]">{syncProgress.failed}</span>
                   </div>
                   {typeof syncProgress.skippedCompleted === "number" && syncProgress.skippedCompleted > 0 && (
                     <div className="rounded-lg bg-white/[0.03] px-3 py-2">
@@ -785,16 +786,16 @@ Leonardo DiCaprio,Male,Hollywood`}
                   )}
                 </div>
                 {syncProgress.errors.length > 0 && (
-                  <div className="mt-2 rounded-lg bg-danger/5 px-3 py-2">
-                    <p className="text-xs font-semibold text-danger/80">
+                  <div className="mt-2 rounded-lg bg-[#f87171]/5 px-3 py-2">
+                    <p className="text-xs font-semibold text-[#f87171]">
                       Errors ({syncProgress.errors.length})
                     </p>
                     <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto">
                       {syncProgress.errors.slice(0, 20).map((err, i) => (
-                        <li key={i} className="text-[11px] leading-relaxed text-danger/60">{err}</li>
+                        <li key={i} className="text-[11px] leading-relaxed text-[#f87171]/70">{err}</li>
                       ))}
                       {syncProgress.errors.length > 20 && (
-                        <li className="text-[11px] text-danger/40">...and {syncProgress.errors.length - 20} more</li>
+                        <li className="text-[11px] text-[#f87171]/50">...and {syncProgress.errors.length - 20} more</li>
                       )}
                     </ul>
                   </div>
@@ -812,7 +813,7 @@ Leonardo DiCaprio,Male,Hollywood`}
             </svg>
             Room Cleanup
           </h2>
-          <div className="rounded-2xl border border-border-subtle bg-bg-elevated/40 p-5 backdrop-blur-sm">
+          <div className="film-card p-5">
             <p className="mb-4 text-sm text-text-secondary">
               Removes stale rooms older than 24 hours in &quot;waiting&quot; or &quot;finished&quot; status.
               Active games are preserved.
@@ -820,10 +821,10 @@ Leonardo DiCaprio,Male,Hollywood`}
             <button
               onClick={handleCleanup}
               disabled={cleanupRunning}
-              className="inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm font-bold text-danger transition-all hover:bg-danger/20 hover:border-danger/50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 border border-[#f87171]/30 bg-[#f87171]/10 px-4 py-2.5 text-sm font-bold text-[#f87171] transition-all hover:bg-[#f87171]/20 hover:border-[#f87171]/50 disabled:opacity-50"
             >
               {cleanupRunning ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-danger/30 border-t-danger" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#f87171]/30 border-t-[#f87171]" />
               ) : (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -834,14 +835,14 @@ Leonardo DiCaprio,Male,Hollywood`}
             {cleanupResult && (
               <div className="mt-3 rounded-xl bg-white/[0.03] px-4 py-3">
                 {cleanupResult.deleted > 0 ? (
-                  <p className="text-sm text-neon">
+                  <p className="text-sm text-[#0095ff]">
                     Deleted {cleanupResult.deleted} stale room{cleanupResult.deleted !== 1 ? "s" : ""}.
                   </p>
                 ) : (
                   <p className="text-sm text-text-muted">No stale rooms found.</p>
                 )}
                 {cleanupResult.errors.length > 0 && (
-                  <p className="mt-1 text-xs text-danger">{cleanupResult.errors.join(", ")}</p>
+                  <p className="mt-1 text-xs text-[#f87171]">{cleanupResult.errors.join(", ")}</p>
                 )}
               </div>
             )}

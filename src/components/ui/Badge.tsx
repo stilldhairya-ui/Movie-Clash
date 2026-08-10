@@ -8,15 +8,15 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className = "", variant = "default", children, ...props }, ref) => {
     const variants = {
       default:
-        "bg-white/10 text-text-secondary border border-border-subtle",
+        "bg-white/10 text-text-secondary border border-white/10",
       primary:
-        "bg-primary/20 text-primary-light border border-primary/30",
+        "bg-[#0095ff]/15 text-[#0095ff] border border-[#0095ff]/30",
       secondary:
-        "bg-secondary/20 text-secondary border border-secondary/30",
+        "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30",
       neon:
-        "bg-neon/20 text-neon border border-neon/30",
+        "bg-[#0095ff]/15 text-[#0095ff] border border-[#0095ff]/30",
       danger:
-        "bg-danger/20 text-danger border border-danger/30",
+        "bg-[#f87171]/15 text-[#f87171] border border-[#f87171]/30",
     };
 
     return (

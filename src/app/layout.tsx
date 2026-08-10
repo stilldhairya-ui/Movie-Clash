@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Cinzel } from "next/font/google";
 import "./globals.css";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["500", "700", "900"],
+  display: "swap",
+  variable: "--font-cinzel",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-bg-deep text-text-primary antialiased">
+      <body className={`${cinzel.variable} min-h-screen bg-bg-deep text-text-primary antialiased`}>
         {children}
       </body>
     </html>

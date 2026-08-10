@@ -11,6 +11,7 @@ import type { RoundResult, RoundResultStatus } from "@/types/database";
 import type { NormalizedCredit } from "@/lib/tmdb";
 import { Scoreboard, type PlayerScore } from "@/components/ui/Scoreboard";
 import { WinnerScreen } from "@/components/ui/WinnerScreen";
+import LaserBackground from "@/components/ui/LaserBackground";
 
 const REVEAL_STAGGER_MS = 400;
 const SCORE_ANIM_DURATION_MS = 1200;
@@ -59,10 +60,10 @@ function CircularTimer({
       <div
         className={`absolute h-32 w-32 rounded-full transition-all duration-1000 ${
           isCritical
-            ? "bg-danger/20 shadow-[0_0_40px_rgba(239,68,68,0.3)]"
+            ? "bg-[#f87171]/15 shadow-[0_0_40px_rgba(248,113,113,0.3)]"
             : isUrgent
-              ? "bg-secondary/15 shadow-[0_0_30px_rgba(245,158,11,0.25)]"
-              : "bg-primary/10"
+              ? "bg-[#f59e0b]/10 shadow-[0_0_30px_rgba(245,158,11,0.25)]"
+              : "bg-[#0095ff]/10 shadow-[0_0_30px_rgba(0,149,255,0.18)]"
         }`}
       />
       <svg height={radius * 2} width={radius * 2} className="-rotate-90">
@@ -75,7 +76,7 @@ function CircularTimer({
           cy={radius}
         />
         <circle
-          stroke={isCritical ? "#ef4444" : isUrgent ? "#f59e0b" : "#7c3aed"}
+          stroke={isCritical ? "#ef4444" : isUrgent ? "#f59e0b" : "#0095ff"}
           fill="transparent"
           strokeWidth={stroke}
           strokeLinecap="round"
@@ -90,7 +91,7 @@ function CircularTimer({
       <div className="absolute flex flex-col items-center">
         <span
           className={`text-3xl font-black tabular-nums transition-colors duration-300 ${
-            isCritical ? "text-danger" : isUrgent ? "text-secondary" : "text-text-primary"
+            isCritical ? "text-[#f87171]" : isUrgent ? "text-[#f59e0b]" : "text-white"
           }`}
         >
           {safeTimeLeft}
@@ -121,27 +122,27 @@ function RevealCard({
   const isWrongOrBlank = entry.displayStatus === "wrong_or_blank";
 
   const containerStyle = isDuplicate
-    ? "border-danger/50 bg-danger/5 shadow-[0_0_25px_rgba(239,68,68,0.12)]"
+    ? "border-[#f87171]/50 bg-[#f87171]/5 shadow-[0_0_25px_rgba(248,113,113,0.12)]"
     : isCorrectUnique
-      ? "border-neon/50 bg-neon/5 shadow-[0_0_25px_rgba(6,255,165,0.12)]"
-      : "border-secondary/40 bg-secondary/5 shadow-[0_0_25px_rgba(245,158,11,0.08)]";
+      ? "border-[#0095ff]/50 bg-[#0095ff]/5 shadow-[0_0_25px_rgba(0,149,255,0.12)]"
+      : "border-[#f59e0b]/40 bg-[#f59e0b]/5 shadow-[0_0_25px_rgba(245,158,11,0.08)]";
 
   const badgeStyle = isDuplicate
-    ? "bg-danger shadow-danger/30"
+    ? "bg-[#f87171] shadow-[0_0_12px_rgba(248,113,113,0.35)]"
     : isCorrectUnique
-      ? "bg-neon shadow-neon/30"
-      : "bg-secondary shadow-secondary/30";
+      ? "bg-[#0095ff] shadow-[0_0_12px_rgba(0,149,255,0.35)]"
+      : "bg-[#f59e0b] shadow-[0_0_12px_rgba(245,158,11,0.3)]";
 
   const answerTextStyle = isDuplicate
-    ? "text-danger"
+    ? "text-[#f87171]"
     : isCorrectUnique
-      ? "text-neon"
+      ? "text-[#0095ff]"
       : "text-text-secondary";
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border-2 px-4 py-4 sm:px-5 ${
-        revealed ? containerStyle : "border-border-subtle bg-bg-elevated/60"
+      className={`relative overflow-hidden rounded-none border-2 px-4 py-4 sm:px-5 ${
+        revealed ? containerStyle : "border-white/10 bg-white/2"
       } ${entry.eliminated ? "opacity-50" : ""}`}
       style={{
         transitionProperty: "border-color, background-color, box-shadow, opacity",
@@ -220,12 +221,12 @@ function RevealCard({
               {entry.isYou ? "You" : entry.name}
             </span>
             {entry.isYou && (
-              <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary-light">
+              <span className="shrink-0 rounded-md bg-[#0095ff]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#0095ff]">
                 YOU
               </span>
             )}
             {entry.eliminated && (
-              <span className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger">
+              <span className="shrink-0 rounded-md bg-[#f87171]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#f87171]">
                 ELIMINATED
               </span>
             )}
@@ -246,7 +247,7 @@ function RevealCard({
               </span>
               {isDuplicate && (
                 <span
-                  className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger"
+                  className="shrink-0 rounded-md bg-[#f87171]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#f87171]"
                   style={{
                     animationName: "pop-in",
                     animationDuration: "0.3s",
@@ -260,7 +261,7 @@ function RevealCard({
               )}
               {isWrongOrBlank && (
                 <span
-                  className="shrink-0 rounded-md bg-secondary/15 px-1.5 py-0.5 text-[10px] font-bold text-secondary"
+                  className="shrink-0 rounded-md bg-[#f59e0b]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#f59e0b]"
                   style={{
                     animationName: "pop-in",
                     animationDuration: "0.3s",
@@ -293,7 +294,7 @@ function RevealCard({
           >
             <span
               className={`inline-block text-lg font-black tabular-nums ${
-                entry.scoreChange < 0 ? "text-danger" : "text-neon"
+                entry.scoreChange < 0 ? "text-[#f87171]" : "text-[#0095ff]"
               }`}
             >
               {entry.scoreChange > 0 ? "+" : ""}
@@ -310,7 +311,7 @@ function RevealCard({
 
       {revealed && isDuplicate && (
         <div
-          className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-danger/30"
+          className="pointer-events-none absolute inset-0 rounded-none border-2 border-[#f87171]/30"
           style={{
             animationName: "pulse-ring",
             animationDuration: "1.5s",
@@ -688,9 +689,10 @@ export default function PlayPage() {
   // Show loading
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="cinema-landing-stage flex min-h-screen items-center justify-center">
+        <LaserBackground />
         <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border-subtle border-t-primary" />
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-white" />
           <p className="text-sm text-text-muted">Loading game...</p>
         </div>
       </div>
@@ -700,19 +702,20 @@ export default function PlayPage() {
   // Not playing yet — show start screen
   if (room?.status === "waiting") {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-6">
+      <div className="cinema-landing-stage relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-6">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-primary/15 blur-[140px] sm:h-[600px] sm:w-[600px]" />
-          <div className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-accent/10 blur-[120px] sm:h-[550px] sm:w-[550px]" />
+          <LaserBackground />
+          <div className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-[#0095ff]/10 blur-[140px] sm:h-[600px] sm:w-[600px]" />
+          <div className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-white/5 blur-[120px] sm:h-[550px] sm:w-[550px]" />
         </div>
         <div className="relative z-10 flex w-full max-w-lg flex-col items-center text-center">
-          <h1 className="mb-4 text-3xl font-black text-text-primary">Waiting for Game to Start</h1>
+          <h1 className="film-heading mb-4 text-3xl">Waiting for Game to Start</h1>
           <p className="mb-8 text-text-secondary">
             {isHost ? "Click below to start the game" : "Waiting for the host to start..."}
           </p>
           <Link
             href={`/room/${code}`}
-            className="rounded-xl bg-white/5 px-6 py-3 text-sm font-bold text-text-secondary transition-all hover:bg-white/10"
+            className="film-cta film-cta-wireframe px-6 py-3 text-sm"
           >
             ← Back to Lobby
           </Link>
@@ -722,15 +725,16 @@ export default function PlayPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center overflow-hidden px-4 py-6 sm:justify-center sm:py-10">
+    <div className="cinema-landing-stage relative flex min-h-screen flex-col items-center overflow-hidden px-4 py-6 sm:justify-center sm:py-10">
       {/* ── Background ── */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <LaserBackground />
         <div
-          className="absolute -top-40 -left-40 h-[400px] w-[400px] rounded-full bg-primary/15 blur-[140px] sm:h-[600px] sm:w-[600px]"
+          className="spotlight-left"
           style={{ animation: "blob-move-1 20s ease-in-out infinite" }}
         />
         <div
-          className="absolute -bottom-40 -right-40 h-[350px] w-[350px] rounded-full bg-accent/10 blur-[120px] sm:h-[550px] sm:w-[550px]"
+          className="spotlight-right"
           style={{ animation: "blob-move-2 24s ease-in-out infinite" }}
         />
       </div>
@@ -741,14 +745,14 @@ export default function PlayPage() {
           <button
             onClick={handleLeave}
             disabled={leaving}
-            className="rounded-xl px-3 py-2 text-sm text-text-muted transition-all hover:bg-white/5 hover:text-text-primary disabled:opacity-50"
+            className="film-back-link text-sm disabled:opacity-50"
           >
             {leaving ? "Leaving..." : "← Leave"}
           </button>
-          <div className="flex items-center gap-2 rounded-full border border-border-subtle bg-bg-elevated/60 px-3.5 py-1.5 text-xs font-bold text-text-secondary backdrop-blur-sm">
+          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-text-secondary backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-neon" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0095ff] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0095ff]" />
             </span>
             Round {currentRoundNumber} / {totalRounds}
           </div>
@@ -776,30 +780,30 @@ export default function PlayPage() {
 
             {/* Actor Card */}
             <div className="mb-8 w-full animate-scale-in" style={{ animationDelay: "0.1s" }}>
-              <div className="group relative overflow-hidden rounded-3xl border border-border-subtle bg-bg-elevated/80 p-1 backdrop-blur-md transition-all duration-500 hover:border-border-default">
-                <div className="absolute -inset-px rounded-3xl bg-gradient-to-br from-primary to-accent opacity-20 blur-sm transition-opacity duration-500 group-hover:opacity-30" />
-                <div className="relative rounded-[22px] bg-bg-elevated/95 p-6 sm:p-8">
+              <div className="group relative overflow-hidden border border-white/10 bg-white/2 p-1 backdrop-blur-md transition-all duration-500 hover:border-white/20">
+                <div className="absolute -inset-px bg-gradient-to-br from-[#0095ff]/25 to-white/5 opacity-20 blur-sm transition-opacity duration-500 group-hover:opacity-35" />
+                <div className="relative border border-white/5 bg-[#0a0a0d]/90 p-6 sm:p-8">
                   <div className="relative flex flex-col items-center text-center">
                     {creditsLoading ? (
-                      <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-bg-deep sm:h-28 sm:w-28">
-                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border-subtle border-t-primary" />
+                      <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-none bg-[#050507] sm:h-28 sm:w-28">
+                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-white/10 border-t-white" />
                       </div>
                     ) : (
                       <div className="mb-5 relative">
-                        <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 text-5xl shadow-2xl transition-transform duration-500 group-hover:scale-105 sm:h-28 sm:w-28 sm:text-6xl"
+                        <div className="flex h-24 w-24 items-center justify-center rounded-none bg-gradient-to-br from-white/20 via-white/10 to-white/5 text-5xl shadow-2xl ring-1 ring-white/15 transition-transform duration-500 group-hover:scale-105 sm:h-28 sm:w-28 sm:text-6xl"
                           style={{ animation: "avatar-float 4s ease-in-out infinite" }}
                         >
                           {celebrityImage ? (
                             <img
                               src={celebrityImage}
                               alt={celebrityName}
-                              className="h-full w-full rounded-3xl object-cover"
+                              className="h-full w-full rounded-none object-cover"
                             />
                           ) : (
                             "🎬"
                           )}
                         </div>
-                        <div className="absolute inset-0 -m-2 rounded-[28px] bg-gradient-to-br from-amber-500 to-red-500 opacity-15 blur-lg" />
+                        <div className="absolute inset-0 -m-2 rounded-none bg-[#0095ff]/15 blur-lg" />
                       </div>
                     )}
                     <h2 className="mb-1.5 text-2xl font-black tracking-tight text-text-primary sm:text-3xl">
@@ -812,8 +816,8 @@ export default function PlayPage() {
                           ? "Hollywood"
                           : "Mixed Industries"}
                     </p>
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-xs font-semibold text-text-muted">
-                      <svg className="h-3.5 w-3.5 text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-text-muted">
+                      <svg className="h-3.5 w-3.5 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                       </svg>
                       Name a movie starring this person
@@ -845,18 +849,18 @@ export default function PlayPage() {
                         ? "Answer submitted!"
                         : "Type a movie name..."
                   }
-                  className={`w-full rounded-2xl border-2 bg-bg-elevated/80 px-5 py-4 pr-14 text-lg font-semibold text-text-primary placeholder:text-text-muted/50 backdrop-blur-sm transition-all duration-300 focus:outline-none ${
+                  className={`w-full rounded-none border-2 bg-white/2 px-5 py-4 pr-14 text-lg font-semibold text-white placeholder:text-text-muted/50 backdrop-blur-sm transition-all duration-300 focus:outline-none ${
                     meEliminated
-                      ? "border-danger/30 bg-danger/5 cursor-not-allowed"
+                      ? "border-[#f87171]/30 bg-[#f87171]/5 cursor-not-allowed"
                       : submitted
-                        ? "border-neon/30 bg-neon/5 cursor-not-allowed"
-                        : "border-border-subtle focus:border-primary focus:shadow-[0_0_25px_rgba(124,58,237,0.15)] hover:border-border-default"
+                        ? "border-[#0095ff]/30 bg-[#0095ff]/5 cursor-not-allowed"
+                        : "border-white/20 hover:border-white/30 focus:border-[#0095ff]/60 focus:shadow-[0_0_0_1px_rgba(0,149,255,0.35),0_0_25px_rgba(0,149,255,0.15)]"
                   }`}
                 />
                 {submitted && !meEliminated && (
                   <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neon/20">
-                      <svg className="h-5 w-5 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0095ff]/20">
+                      <svg className="h-5 w-5 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
                     </div>
@@ -868,7 +872,7 @@ export default function PlayPage() {
             {/* Submit Button */}
             <div className="mb-8 w-full animate-slide-up" style={{ animationDelay: "0.2s" }}>
               {meEliminated ? (
-                <div className="flex w-full items-center justify-center gap-3 rounded-2xl border border-danger/40 bg-danger/10 px-6 py-4 text-sm font-bold text-danger backdrop-blur-sm">
+                <div className="flex w-full items-center justify-center gap-3 border border-[#f87171]/40 bg-[#f87171]/10 px-6 py-4 text-sm font-bold text-[#f87171] backdrop-blur-sm">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
@@ -878,21 +882,17 @@ export default function PlayPage() {
                 <button
                   onClick={handleSubmit}
                   disabled={!answer.trim()}
-                  className="group relative w-full overflow-hidden rounded-2xl px-8 py-4 text-lg font-bold text-white shadow-xl transition-all duration-300 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+                  className="film-cta film-cta-primary film-cta-block px-8 py-4 text-lg disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <span className="relative z-10 flex items-center justify-center gap-3">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                    </svg>
-                    Submit Answer
-                  </span>
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary to-accent shadow-[0_0_30px_rgba(124,58,237,0.3)] transition-shadow duration-300 group-hover:shadow-[0_0_50px_rgba(124,58,237,0.45)]" />
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-accent to-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                  </svg>
+                  Submit Answer
                 </button>
               ) : (
-                <div className="flex w-full items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-elevated/50 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-neon/20">
-                    <svg className="h-3.5 w-3.5 text-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <div className="flex w-full items-center justify-center gap-3 border border-white/10 bg-white/2 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0095ff]/20">
+                    <svg className="h-3.5 w-3.5 text-[#0095ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                   </div>
@@ -904,7 +904,7 @@ export default function PlayPage() {
             {/* Skip Actor */}
             {totalPlayers >= 2 && (
               <div className="mb-8 w-full animate-slide-up" style={{ animationDelay: "0.25s" }}>
-                <div className="rounded-2xl border border-border-subtle bg-bg-elevated/40 p-4 backdrop-blur-sm">
+                <div className="border border-white/10 bg-white/2 p-4 backdrop-blur-sm">
                   <div className="mb-2.5 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -919,10 +919,10 @@ export default function PlayPage() {
                   <button
                     onClick={handleToggleSkip}
                     disabled={meEliminated || skipping}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`flex w-full items-center justify-center gap-2 border px-4 py-2.5 text-sm font-bold transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
                       mySkipVoted
-                        ? "border border-danger/40 bg-danger/15 text-danger"
-                        : "border border-border-subtle bg-white/5 text-text-secondary hover:bg-white/10"
+                        ? "border-[#f87171]/40 bg-[#f87171]/15 text-[#f87171]"
+                        : "border-white/20 bg-white/5 text-text-secondary hover:bg-white/10"
                     }`}
                   >
                     {skipping ? (
@@ -963,17 +963,17 @@ export default function PlayPage() {
         {phase === "waiting" && (
           <div className="w-full">
             {settleLoading && (
-              <div className="mb-6 flex items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-elevated/50 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm animate-slide-up">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-border-subtle border-t-primary" />
+              <div className="mb-6 flex items-center justify-center gap-3 border border-white/10 bg-white/2 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm animate-slide-up">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/15 border-t-white" />
                 Scoring round...
               </div>
             )}
             {settleError && !settleLoading && (
-              <div className="mb-6 flex flex-col items-center gap-3 rounded-2xl border border-danger/40 bg-danger/10 px-6 py-4 text-center text-sm font-bold text-danger animate-slide-up">
+              <div className="mb-6 flex flex-col items-center gap-3 border border-[#f87171]/40 bg-[#f87171]/10 px-6 py-4 text-center text-sm font-bold text-[#f87171] animate-slide-up">
                 <p>Scoring failed: {settleError}</p>
                 <button
                   onClick={runSettle}
-                  className="rounded-lg bg-danger/20 px-4 py-2 text-xs font-bold text-danger transition-all hover:bg-danger/30"
+                  className="rounded-lg bg-[#f87171]/20 px-4 py-2 text-xs font-bold text-[#f87171] transition-all hover:bg-[#f87171]/30"
                 >
                   Retry scoring
                 </button>
@@ -993,18 +993,18 @@ export default function PlayPage() {
                   return (
                     <div
                       key={p.id}
-                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-sm ${
+                      className={`flex items-center gap-3 rounded-none border px-4 py-3 backdrop-blur-sm ${
                         p.eliminated
-                          ? "border-danger/20 bg-danger/5 opacity-60"
+                          ? "border-[#f87171]/20 bg-[#f87171]/5 opacity-60"
                           : isYou
-                            ? "border-neon/20 bg-neon/5"
-                            : "border-border-subtle bg-bg-elevated/60"
+                            ? "border-[#0095ff]/20 bg-[#0095ff]/5"
+                            : "border-white/10 bg-white/2"
                       }`}
                     >
                       <div className="relative shrink-0">
                         <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${p.color} text-lg shadow-md`}>
                           {p.eliminated ? (
-                            <svg className="h-4 w-4 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="h-4 w-4 text-[#f87171]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.25c-2.89 0-5.25 2.36-5.25 5.25v2.25a4.5 4.5 0 01-2.25 3.899v3.351a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25v-3.351a4.5 4.5 0 01-2.25-3.899V7.5c0-2.89-2.36-5.25-5.25-5.25z" />
                             </svg>
                           ) : (
@@ -1012,8 +1012,8 @@ export default function PlayPage() {
                           )}
                         </div>
                         {hasSubmitted && !p.eliminated && (
-                          <div className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neon shadow-[0_0_8px_rgba(6,255,165,0.5)]">
-                            <svg className="h-2.5 w-2.5 text-bg-deep" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <div className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0095ff] shadow-[0_0_8px_rgba(0,149,255,0.5)]">
+                            <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                             </svg>
                           </div>
@@ -1022,9 +1022,9 @@ export default function PlayPage() {
                       <div className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-text-primary">
                           {p.name}
-                          {isYou && <span className="ml-1.5 text-[9px] font-black text-primary-light">YOU</span>}
+                          {isYou && <span className="ml-1.5 text-[9px] font-black text-[#0095ff]">YOU</span>}
                         </span>
-                        <span className={`text-xs ${p.eliminated ? "text-danger" : hasSubmitted ? "text-neon/80" : "text-text-muted"}`}>
+                        <span className={`text-xs ${p.eliminated ? "text-[#f87171]" : hasSubmitted ? "text-[#0095ff]" : "text-text-muted"}`}>
                           {p.eliminated ? "Eliminated" : hasSubmitted ? "Submitted" : "Guessing..."}
                         </span>
                       </div>
@@ -1052,13 +1052,13 @@ export default function PlayPage() {
           <div className="w-full animate-scale-in">
             {/* Reveal header */}
             <div className="mb-5 text-center">
-              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
-                <svg className="h-7 w-7 text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="film-icon-plate mx-auto mb-3 h-14 w-14">
+                <svg className="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
-              <h2 className="text-xl font-black text-text-primary sm:text-2xl">Answers Revealed</h2>
+              <h2 className="film-heading text-xl sm:text-2xl">Answers Revealed</h2>
               <p className="mt-1 text-sm text-text-secondary">
                 {duplicateCount > 0
                   ? `${duplicateCount} duplicate ${duplicateCount === 1 ? "guess" : "guesses"} found — penalty applied`
@@ -1084,13 +1084,13 @@ export default function PlayPage() {
             {/* Penalty flash */}
             {scoreAnimating && duplicateCount > 0 && (
               <div
-                className="mb-5 flex items-center justify-center gap-2 rounded-2xl border border-danger/30 bg-danger/5 py-3"
+                className="mb-5 flex items-center justify-center gap-2 border border-[#f87171]/30 bg-[#f87171]/5 py-3"
                 style={{ animation: "slide-up 0.4s ease-out both" }}
               >
-                <svg className="h-4 w-4 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg className="h-4 w-4 text-[#f87171]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
-                <span className="text-sm font-bold text-danger">
+                <span className="text-sm font-bold text-[#f87171]">
                   Duplicate penalty applied
                 </span>
               </div>
@@ -1116,7 +1116,7 @@ export default function PlayPage() {
               (gameOver ? (
                 <button
                   onClick={() => setPhase("results")}
-                  className="w-full rounded-2xl bg-gradient-to-r from-primary to-accent px-8 py-4 text-lg font-bold text-white shadow-xl shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/40 active:scale-[0.98]"
+                  className="film-cta film-cta-primary film-cta-block px-8 py-4 text-lg"
                   style={{ animation: "slide-up 0.4s ease-out both" }}
                 >
                   See Final Results →
@@ -1126,12 +1126,12 @@ export default function PlayPage() {
                   <button
                     onClick={handleNextRound}
                     disabled={startingNextRound}
-                    className="w-full rounded-2xl bg-gradient-to-r from-primary to-accent px-8 py-4 text-lg font-bold text-white shadow-xl shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100"
+                    className="film-cta film-cta-primary film-cta-block px-8 py-4 text-lg disabled:cursor-not-allowed disabled:opacity-70"
                     style={{ animation: "slide-up 0.4s ease-out both" }}
                   >
                     {startingNextRound ? (
                       <span className="flex items-center justify-center gap-3">
-                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#050507]/30 border-t-[#050507]" />
                         Picking next celebrity...
                       </span>
                     ) : (
@@ -1139,17 +1139,17 @@ export default function PlayPage() {
                     )}
                   </button>
                   {nextRoundError && (
-                    <p className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+                    <p className="mt-3 flex items-center justify-center gap-2 border border-[#f87171]/40 bg-[#f87171]/10 px-4 py-3 text-sm font-semibold text-[#f87171]">
                       {nextRoundError}
                     </p>
                   )}
                 </>
               ) : (
                 <div
-                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-elevated/50 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm"
+                  className="flex w-full items-center justify-center gap-3 border border-white/10 bg-white/2 px-6 py-4 text-sm font-semibold text-text-secondary backdrop-blur-sm"
                   style={{ animation: "slide-up 0.4s ease-out both" }}
                 >
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-border-subtle border-t-primary" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/15 border-t-white" />
                   Waiting for host to start the next round...
                 </div>
               ))}
