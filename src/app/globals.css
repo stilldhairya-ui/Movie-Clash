@@ -655,7 +655,8 @@ body {
    LAYER STACKING (bottom → top):
    1. .cinema-landing-stage   — textured charcoal canvas (#050507) with
       filmic grain: SVG turbulence + micro-dot grid, feathered vignette.
-   2. .laser-bg — fixed background layer at z:0: six neon-blue sci-fi light
+   2. .laser-bg — fixed background layer at z:-1 (bottom of the stage's
+      isolated stacking context): a dense cluster of neon-blue sci-fi light
       beams (electric cyan → deep cobalt shades) fanning out from the
       bottom-left corner diagonally toward the top-right.
    3. .spotlight-left / .spotlight-right — low-light edge spotlights
@@ -911,16 +912,18 @@ body {
 /* ════════════════════════════════════════════════════════════════════════
    ── NEON-BLUE LASER BEAMS — reusable background layer ──────────────────
 
-   One fixed layer at the very bottom of the stacking order (z-index 0), so
+   One fixed layer at the very bottom of the stacking order (z-index -1), so
    it always paints behind text, buttons and content boxes on any page that
-   includes it. Six sci-fi light beams leak out of the bottom-left corner
-   and fan diagonally toward the top-right in a conical spread, each
-   stopping short of the far corner. pointer-events: none means the layer
-   never intercepts clicks or taps.
+   includes it. A tight fan of light beams emerges from the bottom-left and
+   angles diagonally toward the top-right, clustered close together with
+   randomized per-beam lengths so each streak ends at a staggered point.
+   pointer-events: none means the layer never intercepts clicks or taps.
 
    Every beam is fully data-driven via CSS custom properties (set inline
    on each .laser-streak span by the component):
-     --beam-angle     beam steepness from the horizontal (deg)
+     --beam-angle     beam steepness from the horizontal (deg). Stored
+                      positive and negated in the rotate() transform so the
+                      beams aim up-right instead of clockwise (down-right).
      --beam-rgb       "r g b" triple of the core neon-blue shade
                       (electric cyan / deep cobalt / …) — consumed by rgb()
      --beam-glow-rgb  "r g b" triple of the halo color used for the
@@ -931,14 +934,18 @@ body {
 
    Container HTML (drop anywhere, once per page):
      <div class="laser-bg" aria-hidden="true">
-       <span class="laser-streak"></span>  x6 with the vars above
+       <span class="laser-streak"></span>  x11 (generated) with the vars above
      </div>
    ════════════════════════════════════════════════════════════════════════ */
 
 .laser-bg {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  /* Negative z-index: the beams paint at the very bottom of the stage's
+     stacking context (every page wraps content in .cinema-landing-stage,
+     which is isolation: isolate). They stay above the charcoal canvas
+     itself but slide completely behind buttons, rule cards and text. */
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -957,7 +964,10 @@ body {
   left: 0;
   bottom: 0;
   transform-origin: left bottom;
-  transform: rotate(var(--beam-angle, 20deg));
+  /* Angles are stored positive (steepness from the horizontal). CSS rotate()
+     goes clockwise, so negate to aim the beams up-right toward the far corner
+     instead of down and off-screen. */
+  transform: rotate(calc(var(--beam-angle, 20deg) * -1));
   border-radius: 9999px;
   mix-blend-mode: screen; /* additive against the dark background */
   background: linear-gradient(
@@ -982,6 +992,16 @@ body {
       rgb(var(--beam-glow-rgb, 37 99 235) / 30%);
   animation: laser-shimmer 6s ease-in-out infinite;
   animation-delay: var(--beam-delay, 0s);
+}
+
+/* Mobile < 768px: the neon light rays are removed entirely so mobile users
+   get a clean, distraction-free canvas. Everything else (randomized lengths,
+   tight spacing, z-index -1 layering behind content) is untouched and only
+   ever renders on desktop/tablet screens ≥ 768px. */
+@media (max-width: 767px) {
+  .laser-bg {
+    display: none;
+  }
 }
 
 /* Hot white-blue center filament inside the beam */
@@ -1234,7 +1254,12 @@ body {
   align-items: flex-start;
   text-align: left;
   padding: 24px 28px;
-  background: rgba(255, 255, 255, 0.01); /* Ultra-subtle glass dark fill */
+  /* Opaque-ish dark glass fill: blocks the laser glow from bleeding through
+     the wireframe, keeping the card text perfectly legible on top of the
+     z:-1 beam layer. */
+  background: rgba(9, 11, 15, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 2px solid rgba(255, 255, 255, 0.08); /* Razor-thin silver wireframe */
   border-radius: 0; /* Strict structural rectangle constraint */
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
