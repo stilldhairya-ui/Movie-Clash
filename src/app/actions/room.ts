@@ -768,7 +768,7 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
 
   // If we used the cache, we need to resolve the person's actual ID for the
   // rounds table. Do a lightweight lookup by name (cache stores name + image).
-  let personId = person.id;
+  let personId: string | null = person.id;
   if (!personId && cached) {
     const { data: lookup } = await supabase
       .from("people")
