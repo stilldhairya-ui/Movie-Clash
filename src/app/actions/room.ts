@@ -167,10 +167,25 @@ export async function settleRound(
   // with the blank penalty so no one can dodge the countdown.
   const activePlayers = playerRows.filter((p) => !p.eliminated);
   const activeIds = new Set(activePlayers.map((p) => p.id));
-  const submittedIds = new Set(submissionRows.map((s) => s.room_player_id));
-  const missing = activePlayers.filter((p) => !submittedIds.has(p.id));
 
-  const allSubs: SubmissionInput[] = submissionRows.map((s) => ({
+  // ── Stale-submission filter (celebrity version matching) ────────────────
+  // Any submission whose celebrity_id does NOT match the round's current
+  // person_id was typed for a previous celebrity (the player submitted right
+  // as a skip or round-advance was in flight). Discard it with 0 points and
+  // no penalty so the player gets a fresh chance next round.
+  const staleIds = new Set<string>();
+  for (const s of submissionRows) {
+    if (s.celebrity_id && s.celebrity_id !== round.person_id) {
+      staleIds.add(s.id);
+    }
+  }
+
+  // Non-stale submissions only — stale ones are excluded from scoring.
+  const validSubRows = submissionRows.filter((s) => !staleIds.has(s.id));
+  const validSubmittedIds = new Set(validSubRows.map((s) => s.room_player_id));
+  const missing = activePlayers.filter((p) => !validSubmittedIds.has(p.id));
+
+  const allSubs: SubmissionInput[] = validSubRows.map((s) => ({
     id: s.id,
     room_player_id: s.room_player_id,
     answer: s.answer,
@@ -290,9 +305,21 @@ export async function settleRound(
  * Abort the current round (skip vote majority) and restart it with a brand-new
  * random celebrity from the people table, matching the room's filters.
  *
- * - Clears all submissions + skip votes for the round (idempotent reset).
+ * Delegates to the `skip_round` Postgres RPC which executes the entire
+ * sequence inside a SINGLE SERIALIZABLE transaction with a session-level
+ * advisory lock. The lock + the transient `skipping_round` status flag
+ * make double-execution physically impossible:
+ *
+ *   1. Thread A acquires the advisory lock → proceeds.
+ *   2. Thread B blocks on the same lock → Thread A commits → Thread B
+ *      acquires the lock, reads status = 'skipping_round' (or 'playing'
+ *      if Thread A already reset it) and either exits early or proceeds
+ *      with a fresh celebrity for the SAME round number.
+ *
  * - No score changes are applied — the round is simply restarted.
- * - Guarded server-side so a round can only be aborted by a real majority.
+ * - `current_round` is NOT incremented. The new celebrity replaces the
+ *   old one within the identical round.
+ * - `celebrity_seed` IS incremented so clients can detect the swap.
  */
 export async function abortAndRestartRound(
   roomId: string,
@@ -300,104 +327,18 @@ export async function abortAndRestartRound(
 ): Promise<SkipAbortResult> {
   const supabase = createAdminClient();
 
-  const { data: round } = await supabase
-    .from("rounds")
-    .select("*")
-    .eq("id", roundId)
-    .maybeSingle();
-  if (!round) return { ok: false, reason: "Round not found" };
-  if (round.ended_at) return { ok: false, reason: "Round already ended" };
+  const { data: ok, error } = await supabase.rpc("skip_round", {
+    p_room_id: roomId,
+  });
 
-  const { data: room } = await supabase
-    .from("rooms")
-    .select("*")
-    .eq("id", roomId)
-    .maybeSingle();
-  if (!room) return { ok: false, reason: "Room not found" };
-
-  // Majority threshold = >50% of active (non-eliminated) players.
-  const { count: voteCount } = await supabase
-    .from("round_skips")
-    .select("id", { count: "exact", head: true })
-    .eq("round_id", roundId);
-
-  const { data: players } = await supabase
-    .from("room_players")
-    .select("id, eliminated")
-    .eq("room_id", roomId);
-  const activeCount = (players ?? []).filter((p) => !p.eliminated).length;
-  const needVotes = Math.floor(activeCount / 2) + 1;
-
-  if ((voteCount ?? 0) < needVotes) {
-    return { ok: false, reason: "Not enough skip votes" };
+  if (error) {
+    console.error("skip_round RPC error:", error);
+    return { ok: false, reason: error.message };
   }
 
-  // Reset the round: drop answers + votes.
-  await supabase.from("submissions").delete().eq("round_id", roundId);
-  await supabase.from("round_skips").delete().eq("round_id", roundId);
-
-  // Pick a random replacement celebrity matching the room's filters.
-  // Rooms may store category/industry as lowercase ("male", "bollywood") or
-  // the UI display casing ("Actor", "Bollywood") — map both to the lowercase
-  // values the people table stores.
-  // Lowercase-transform the room's stored filters to match people.gender /
-  // people.industry (strict lowercase in the DB). "both"/"mixed"/"all" (any
-  // casing) bypass the condition so every matching row stays in the pool.
-  const genderRaw = room.category.trim().toLowerCase();
-  const genderFilter: Gender | null =
-    genderRaw === "both" || genderRaw === "mixed" || genderRaw === "all"
-      ? null
-      : genderRaw === "actor" || genderRaw === "male"
-        ? "male"
-        : genderRaw === "actress" || genderRaw === "female"
-          ? "female"
-          : null;
-
-  const industryRaw = room.industry.trim().toLowerCase();
-  const industryFilter: Industry | null =
-    industryRaw === "both" || industryRaw === "mixed" || industryRaw === "all"
-      ? null
-      : industryRaw === "bollywood"
-        ? "bollywood"
-        : industryRaw === "hollywood"
-          ? "hollywood"
-          : null;
-
-  const base = supabase
-    .from("people")
-    .select("id, name, image_url")
-    .neq("id", round.person_id);
-  const withGender = genderFilter ? base.eq("gender", genderFilter) : base;
-  const withIndustry = industryFilter ? withGender.eq("industry", industryFilter) : withGender;
-
-  // PostgREST has no native ORDER BY random() — the JS client cannot express
-  // it, so we fetch the matching pool and pick one server-side. The people
-  // table is a small fixed roster, so this is cheap and version-proof.
-  const { data: pool } = await withIndustry;
-  if (!pool || pool.length === 0) {
-    return { ok: false, reason: "No replacement celebrity found" };
+  if (!ok) {
+    return { ok: false, reason: "Skip conditions not met or already skipping" };
   }
-  const candidate = pool[Math.floor(Math.random() * pool.length)];
-
-  await supabase
-    .from("rounds")
-    .update({
-      person_id: candidate.id,
-      started_at: new Date().toISOString(),
-      ended_at: null,
-    })
-    .eq("id", roundId);
-
-  // Keep the rooms row in sync so every client shows the same replacement.
-  // A restarted round has no results yet — clear any stale payload.
-  await supabase
-    .from("rooms")
-    .update({
-      current_celebrity: { name: candidate.name, image_url: candidate.image_url },
-      current_round_results: null,
-      round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
-    })
-    .eq("id", roomId);
 
   return { ok: true, reason: null };
 }
@@ -748,6 +689,8 @@ export async function startGame(
   }
 
   // Single synchronized payload — the ONLY thing every client reacts to.
+  // Initialize played_celebrity_ids with the first celebrity so subsequent
+  // rounds and skip-replacements can exclude it from the pool.
   const celebrity: CurrentCelebrity = { name: person.name, image_url: person.image_url };
   const { error: roomError } = await supabase
     .from("rooms")
@@ -757,6 +700,7 @@ export async function startGame(
       current_celebrity: celebrity,
       current_round_results: null,
       round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
+      played_celebrity_ids: [person.id],
     })
     .eq("id", roomId);
 
@@ -768,6 +712,10 @@ export async function startGame(
       round,
     };
   }
+
+  // Fire-and-forget: pre-fetch the next celebrity in the background so it's
+  // cached and ready the instant the host clicks "Next Round".
+  prefetchNextCelebrity(roomId).catch(() => {});
 
   return { ok: true, error: null, celebrity, round };
 }
@@ -798,24 +746,47 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
     return { ok: false, error: "All rounds are complete", celebrity: null, round: null };
   }
 
-  // Avoid reusing a celebrity already seen in this game.
-  const { data: used } = await supabase
-    .from("rounds")
-    .select("person_id")
-    .eq("room_id", roomId);
-  const usedIds = (used ?? [])
-    .map((r) => r.person_id)
-    .filter((id): id is string => Boolean(id));
+  // ── Instant swap: consume the pre-fetched cache if available ──────────
+  // The host's background worker should have stashed a celebrity here while
+  // the previous round was ticking. If the cache exists, use it directly —
+  // no slow database query needed. If not (cache miss), fall back to a
+  // live pick so the game never stalls.
+  const cached = room.next_celebrity_cache;
+  let person: CelebrityPick | null = cached
+    ? { id: "", name: cached.name, image_url: cached.image_url }
+    : null;
 
-  const person = await pickRandomPerson(supabase, room.category, room.industry, usedIds);
+  if (!person) {
+    // Cache miss — fall back to live selection
+    const playedIds = room.played_celebrity_ids ?? [];
+    person = await pickRandomPerson(supabase, room.category, room.industry, playedIds);
+  }
+
   if (!person) {
     return { ok: false, error: "No celebrity matches the room's filters", celebrity: null, round: null };
   }
 
+  // If we used the cache, we need to resolve the person's actual ID for the
+  // rounds table. Do a lightweight lookup by name (cache stores name + image).
+  let personId = person.id;
+  if (!personId && cached) {
+    const { data: lookup } = await supabase
+      .from("people")
+      .select("id")
+      .eq("name", cached.name)
+      .maybeSingle();
+    personId = lookup?.id ?? null;
+    if (!personId) {
+      return { ok: false, error: "Could not resolve cached celebrity", celebrity: null, round: null };
+    }
+  }
+
+  const playedIds = room.played_celebrity_ids ?? [];
+
   const roundInsert: TablesInsert<"rounds"> = {
     room_id: roomId,
     round_number: nextRoundNumber,
-    person_id: person.id,
+    person_id: personId,
     round_type: "name_movie",
     started_at: new Date().toISOString(),
   };
@@ -841,6 +812,8 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
       current_celebrity: celebrity,
       current_round_results: null,
       round_ends_at: new Date(Date.now() + room.guess_time * 1000).toISOString(),
+      played_celebrity_ids: [...playedIds, personId],
+      next_celebrity_cache: null,   // ← consumed, clear the slot
     })
     .eq("id", roomId);
 
@@ -853,5 +826,76 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
     };
   }
 
+  // Fire-and-forget: re-fill the cache for the FOLLOWING round immediately.
+  prefetchNextCelebrity(roomId).catch(() => {});
+
   return { ok: true, error: null, celebrity, round };
+}
+
+// ============================================================================
+// Background celebrity pre-fetch cache
+// ============================================================================
+// While the current round ticks, the host client calls this action to silently
+// pick the NEXT random celebrity (respecting filters + played history) and
+// write it to `rooms.next_celebrity_cache`. Every client receives this via
+// Realtime and holds it in local state. When the round ends or a skip fires,
+// the transition reads the cached celebrity instantly — no mid-transition
+// database query. A background worker immediately re-fills for the FOLLOWING
+// round, keeping one celebrity perpetually one step ahead.
+// ============================================================================
+
+export interface PrefetchResult {
+  ok: boolean;
+  error: string | null;
+  celebrity: CurrentCelebrity | null;
+}
+
+/**
+ * Quietly pre-fetch the next celebrity and stash it in the room's cache.
+ * Called by the host client while the countdown timer is active. If a cache
+ * already exists (double-call guard), this is a no-op.
+ */
+export async function prefetchNextCelebrity(roomId: string): Promise<PrefetchResult> {
+  const supabase = createAdminClient();
+
+  const { data: room } = await supabase
+    .from("rooms")
+    .select("*")
+    .eq("id", roomId)
+    .maybeSingle();
+  if (!room) return { ok: false, error: "Room not found", celebrity: null };
+
+  // No-op if already cached for this seed (prevents redundant background fetches)
+  if (room.next_celebrity_cache) {
+    return { ok: true, error: null, celebrity: room.next_celebrity_cache };
+  }
+
+  // No-op if game is not running
+  if (room.status !== "playing") {
+    return { ok: false, error: "Game is not running", celebrity: null };
+  }
+
+  // Check if there are more rounds left to play
+  const nextRoundNumber = (room.current_round ?? 0) + 1;
+  if (nextRoundNumber > room.num_rounds) {
+    return { ok: false, error: "No more rounds", celebrity: null };
+  }
+
+  const playedIds = room.played_celebrity_ids ?? [];
+  const person = await pickRandomPerson(supabase, room.category, room.industry, playedIds);
+  if (!person) {
+    return { ok: false, error: "No matching celebrity found", celebrity: null };
+  }
+
+  const celebrity: CurrentCelebrity = { name: person.name, image_url: person.image_url };
+  const { error } = await supabase
+    .from("rooms")
+    .update({ next_celebrity_cache: celebrity })
+    .eq("id", roomId);
+
+  if (error) {
+    return { ok: false, error: error.message, celebrity: null };
+  }
+
+  return { ok: true, error: null, celebrity };
 }

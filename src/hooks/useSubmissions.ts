@@ -118,7 +118,7 @@ export function useSubmissions(roundId: string | null) {
   }, [roundId]);
 
   const submitAnswer = useCallback(
-    async (roomPlayerId: string, answer: string) => {
+    async (roomPlayerId: string, answer: string, celebrityId: string) => {
       if (!roundId) return { data: null, error: new Error("No round ID") };
 
       const trimmed = answer.trim();
@@ -137,6 +137,7 @@ export function useSubmissions(roundId: string | null) {
           normalized,
           is_duplicate: false,
           score_change: 0,
+          celebrity_id: celebrityId,
         })
         .select("*, room_players(id, name, avatar, color)")
         .single();

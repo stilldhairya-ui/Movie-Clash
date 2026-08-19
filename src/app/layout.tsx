@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
 const cinzel = Cinzel({
@@ -39,6 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`${cinzel.variable} min-h-screen bg-bg-deep text-text-primary antialiased`}>
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
         {children}
       </body>
     </html>

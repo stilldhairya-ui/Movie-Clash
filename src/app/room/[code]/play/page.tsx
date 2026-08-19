@@ -5,8 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useRealtimeRoom } from "@/hooks/useRealtimeRoom";
 import { useRoundSkips } from "@/hooks/useRoundSkips";
+import { useCelebrityCache } from "@/hooks/useCelebrityCache";
+import { useHostPrefetch } from "@/hooks/useHostPrefetch";
 import { fetchLocalPersonCredits } from "@/app/actions/tmdb";
 import { settleRound, abortAndRestartRound, startNextRound } from "@/app/actions/room";
+import { sendGAEvent } from "@next/third-parties/google";
 import type { RoundResult, RoundResultStatus } from "@/types/database";
 import type { NormalizedCredit } from "@/lib/tmdb";
 import { Scoreboard, type PlayerScore } from "@/components/ui/Scoreboard";
@@ -382,6 +385,26 @@ export default function PlayPage() {
   const [startingNextRound, setStartingNextRound] = useState(false);
   const [nextRoundError, setNextRoundError] = useState<string | null>(null);
 
+  /* ── Celebrity pre-fetch cache ──────────────────────────────────────────
+     All clients receive the host's pre-fetched next celebrity via Realtime.
+     The hook subscribes to next_celebrity_cache changes and keeps local state
+     in sync. The server handles actual consumption in startNextRound / skip_round. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { cachedCelebrity, consumeCache } = useCelebrityCache(roomId);
+  const isSkippingRound = room?.status === "skipping_round";
+
+  /* Host background prefetch worker — silently fills the cache while the
+     countdown timer is active. */
+  useHostPrefetch({
+    roomId,
+    isHost,
+    timeLeft: timer.timeLeft,
+    isRunning: timer.isRunning,
+    currentRound,
+    totalRounds,
+    isSkippingRound,
+  });
+
   /* Celebrity for the current round — sourced ONLY from the room row that the
      host's startGame/startNextRound action pushed via realtime. There is no
      manual search anywhere in this flow. */
@@ -544,6 +567,22 @@ export default function PlayPage() {
     }
   }, [gameOver, phase]);
 
+  /* Fire game_completed analytics exactly once when the game finishes */
+  const gameCompletedFiredRef = useRef(false);
+  useEffect(() => {
+    if (gameOver && !gameCompletedFiredRef.current) {
+      gameCompletedFiredRef.current = true;
+      try {
+        sendGAEvent({
+          event: "game_completed",
+          value: { total_rounds_played: room?.current_round ?? 0 },
+        });
+      } catch {
+        // analytics blocked — do not disrupt game flow
+      }
+    }
+  }, [gameOver, room?.current_round]);
+
   /* A new live round arriving via realtime (host clicked "Next Round", or a
      fresh round appears on refresh) resets this client's local UI and resumes
      play. Runs identically on every client — the server's round insert is the
@@ -566,20 +605,37 @@ export default function PlayPage() {
     setTimeout(() => inputRef.current?.focus(), 100);
   }, [currentRound?.id, currentRound?.ended_at, currentRound]);
 
-  /* Detect a skipped round (person changed mid-round) and reset local state */
+  /* ── Celebrity ID version tracking ────────────────────────────────────────
+     A ref that mirrors the current person_id. handleSubmit reads this at
+     click-time to tag the submission with the exact celebrity the player
+     was viewing. If a skip fires between the click and the server eval,
+     settleRound sees the mismatch and discards the stale guess. */
+  const celebrityIdRef = useRef<string | null>(null);
+  const currentPersonId = currentRound?.person?.id ?? null;
+  useEffect(() => {
+    if (currentPersonId) celebrityIdRef.current = currentPersonId;
+  }, [currentPersonId]);
+
+  /* Detect a skipped round (person changed mid-round) and reset local state.
+     This fires the instant currentRound.person.id changes via Realtime,
+     clearing the input BEFORE any stale submission can slip through. */
   const lastPersonIdRef = useRef<string | null>(null);
   useEffect(() => {
     const pid = currentRound?.person?.id ?? null;
-    if (pid && lastPersonIdRef.current && lastPersonIdRef.current !== pid && phase === "playing") {
+    if (pid && lastPersonIdRef.current && lastPersonIdRef.current !== pid) {
+      // Reset submission state regardless of phase — if the celebrity
+      // changed, any in-flight answer is now stale.
       setAnswer("");
       setSubmitted(false);
-      setRevealedCount(0);
-      setScoreAnimating(false);
-      setRevealComplete(false);
-      setSettleEntries(null);
-      setSettleError(null);
-      settleRequestedRef.current = false;
-      inputRef.current?.focus();
+      if (phase === "playing") {
+        setRevealedCount(0);
+        setScoreAnimating(false);
+        setRevealComplete(false);
+        setSettleEntries(null);
+        setSettleError(null);
+        settleRequestedRef.current = false;
+      }
+      setTimeout(() => inputRef.current?.focus(), 50);
     }
     if (pid) lastPersonIdRef.current = pid;
   }, [currentRound?.person?.id, phase]);
@@ -604,10 +660,16 @@ export default function PlayPage() {
   }, [phase, revealedCount, revealEntries.length]);
 
   /* Skip-Actor majority → abort & restart the round */
-  const requiredSkipVotes = Math.floor(totalPlayers / 2) + 1;
+  // EVEN players → exactly 50% (e.g. 4 → 2 votes).
+  // ODD  players → floor(50%) + 1 (e.g. 5 → 3 votes).
+  const requiredSkipVotes =
+    totalPlayers % 2 === 0
+      ? totalPlayers / 2
+      : Math.floor(totalPlayers / 2) + 1;
   useEffect(() => {
     if (phase !== "playing") return;
     if (totalPlayers < 2) return;
+    if (isSkippingRound) return;                               // ← server-side lock already held
     if (skipCount >= requiredSkipVotes && !abortingSkipRef.current && roomId && currentRound?.id) {
       abortingSkipRef.current = true;
       setSkipping(true);
@@ -621,13 +683,22 @@ export default function PlayPage() {
           setSkipping(false);
         });
     }
-  }, [phase, skipCount, requiredSkipVotes, roomId, currentRound?.id, totalPlayers]);
+  }, [phase, skipCount, requiredSkipVotes, roomId, currentRound?.id, totalPlayers, isSkippingRound]);
 
   const handleSubmit = useCallback(async () => {
     if (!answer.trim() || submitted || !currentRound?.id || !playerId || meEliminated) return;
+    // Stale-guard: if the celebrity changed between render and click, abort.
+    // The useEffect above already clears the input, but this double-check
+    // catches the exact-millisecond race where the handler fires before React
+    // has re-rendered with the empty input.
+    if (celebrityIdRef.current !== currentPersonId) {
+      setAnswer("");
+      setSubmitted(false);
+      return;
+    }
     setSubmitted(true);
-    await submitAnswer(playerId, answer);
-  }, [answer, submitted, currentRound?.id, playerId, meEliminated, submitAnswer]);
+    await submitAnswer(playerId, answer, currentPersonId ?? "");
+  }, [answer, submitted, currentRound?.id, playerId, meEliminated, submitAnswer, currentPersonId]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -639,9 +710,9 @@ export default function PlayPage() {
   );
 
   const handleToggleSkip = useCallback(async () => {
-    if (!playerId || meEliminated || skipping) return;
+    if (!playerId || meEliminated || skipping || isSkippingRound) return;
     await toggleSkip(playerId);
-  }, [playerId, meEliminated, skipping, toggleSkip]);
+  }, [playerId, meEliminated, skipping, isSkippingRound, toggleSkip]);
 
   const mySkipVoted = skipVotes.some((v) => v.room_player_id === playerId);
 
@@ -918,7 +989,7 @@ export default function PlayPage() {
                   </div>
                   <button
                     onClick={handleToggleSkip}
-                    disabled={meEliminated || skipping}
+                    disabled={meEliminated || skipping || isSkippingRound}
                     className={`flex w-full items-center justify-center gap-2 border px-4 py-2.5 text-sm font-bold transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
                       mySkipVoted
                         ? "border-[#f87171]/40 bg-[#f87171]/15 text-[#f87171]"

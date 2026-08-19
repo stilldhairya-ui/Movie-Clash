@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ensureAnonAuth } from "@/lib/auth";
 import { joinRoom } from "@/app/actions/room";
+import { sendGAEvent } from "@next/third-parties/google";
 import LaserBackground from "@/components/ui/LaserBackground";
 
 const DIGIT_COUNT = 4;
@@ -139,6 +140,15 @@ function JoinRoomContent() {
         throw new Error(res.error ?? "Failed to join room");
       }
       const player = res.player;
+
+      try {
+        sendGAEvent({
+          event: "room_joined",
+          value: { room_code: roomCode },
+        });
+      } catch {
+        // analytics blocked — do not disrupt game flow
+      }
 
       // 3. Persist the authenticated profile metadata + validated room code so
       //    the lobby screen can read them without null pointer issues.

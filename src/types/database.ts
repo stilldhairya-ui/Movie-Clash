@@ -15,7 +15,7 @@
 
 export type Gender = "male" | "female" | "other";
 export type Industry = "bollywood" | "hollywood" | "other";
-export type RoomStatus = "waiting" | "playing" | "finished";
+export type RoomStatus = "waiting" | "playing" | "skipping_round" | "finished";
 export type RoundType = "name_movie" | "name_person" | "trivia";
 export type SyncStatus = "pending" | "syncing" | "completed" | "failed";
 
@@ -204,6 +204,9 @@ export interface Database {
           current_celebrity: CurrentCelebrity | null;
           current_round_results: RoundResult[] | null;
           round_ends_at: string | null;
+          celebrity_seed: number;
+          played_celebrity_ids: string[];
+          next_celebrity_cache: CurrentCelebrity | null;
           created_at: string;
           updated_at: string;
         };
@@ -221,6 +224,9 @@ export interface Database {
           current_celebrity?: CurrentCelebrity | null;
           current_round_results?: RoundResult[] | null;
           round_ends_at?: string | null;
+          celebrity_seed?: number;
+          played_celebrity_ids?: string[];
+          next_celebrity_cache?: CurrentCelebrity | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -238,6 +244,9 @@ export interface Database {
           current_celebrity?: CurrentCelebrity | null;
           current_round_results?: RoundResult[] | null;
           round_ends_at?: string | null;
+          celebrity_seed?: number;
+          played_celebrity_ids?: string[];
+          next_celebrity_cache?: CurrentCelebrity | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -357,6 +366,7 @@ export interface Database {
           is_duplicate: boolean;
           score_change: number;
           title_id: string | null;
+          celebrity_id: string | null;
           submitted_at: string;
         };
         Insert: {
@@ -368,6 +378,7 @@ export interface Database {
           is_duplicate?: boolean;
           score_change?: number;
           title_id?: string | null;
+          celebrity_id?: string | null;
           submitted_at?: string;
         };
         Update: {
@@ -379,6 +390,7 @@ export interface Database {
           is_duplicate?: boolean;
           score_change?: number;
           title_id?: string | null;
+          celebrity_id?: string | null;
           submitted_at?: string;
         };
         Relationships: [
@@ -463,6 +475,10 @@ export interface Database {
       handle_player_exit_instant: {
         Args: { room_code_param: string; leaving_user_id: string };
         Returns: undefined;
+      };
+      skip_round: {
+        Args: { p_room_id: string };
+        Returns: boolean;
       };
     };
   };

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { ensureAnonAuth } from "@/lib/auth";
 import { resolveNickname } from "@/lib/names";
 import { AVATAR_COLORS } from "@/lib/constants";
+import { sendGAEvent } from "@next/third-parties/google";
 import LaserBackground from "@/components/ui/LaserBackground";
 
 type Phase = "idle" | "generating" | "revealed";
@@ -227,6 +228,15 @@ export default function CreateRoomPage() {
       }
 
       sessionStorage.setItem(`player_${roomCode}`, hostPlayer.id);
+
+      try {
+        sendGAEvent({
+          event: "room_created",
+          value: { industry: settings.industry.toLowerCase() },
+        });
+      } catch {
+        // analytics blocked — do not disrupt game flow
+      }
 
       setCode(roomCode);
       setPhase("generating");
