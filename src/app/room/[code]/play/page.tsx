@@ -687,6 +687,10 @@ export default function PlayPage() {
 
   const handleSubmit = useCallback(async () => {
     if (!answer.trim() || submitted || !currentRound?.id || !playerId || meEliminated) return;
+    // Require a valid celebrity ID — passing "" to a UUID column causes a
+    // silent insert failure that leaves the player stuck in "submitted" state
+    // with no actual submission, resulting in a false -5 "blank" penalty.
+    if (!currentPersonId) return;
     // Stale-guard: if the celebrity changed between render and click, abort.
     // The useEffect above already clears the input, but this double-check
     // catches the exact-millisecond race where the handler fires before React
@@ -697,7 +701,13 @@ export default function PlayPage() {
       return;
     }
     setSubmitted(true);
-    await submitAnswer(playerId, answer, currentPersonId ?? "");
+    const { error } = await submitAnswer(playerId, answer, currentPersonId);
+    // If the DB insert failed (e.g. UUID constraint, network error), undo the
+    // optimistic submitted flag so the player can retry instead of being
+    // silently penalised as "blank" when the round settles.
+    if (error) {
+      setSubmitted(false);
+    }
   }, [answer, submitted, currentRound?.id, playerId, meEliminated, submitAnswer, currentPersonId]);
 
   const handleKeyDown = useCallback(

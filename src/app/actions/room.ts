@@ -93,29 +93,87 @@ export async function settleRound(
    * must return the SAME payload, never a locally-reconstructed verdict.
    */
   const rebuildFromResults = async (): Promise<SettleRoundResult> => {
-    const { data: settledRoom } = await supabase
-      .from("rooms")
-      .select("current_round_results")
-      .eq("id", roomId)
-      .maybeSingle();
-    if (settledRoom?.current_round_results && settledRoom.current_round_results.length > 0) {
-      return { results: settledRoom.current_round_results, alreadySettled: true, error: null };
+    // The winning settlement writes current_round_results exactly once after
+    // processing all scores. Re-read with a short retry in case we arrive
+    // just before the write lands.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: settledRoom } = await supabase
+        .from("rooms")
+        .select("current_round_results")
+        .eq("id", roomId)
+        .maybeSingle();
+      if (settledRoom?.current_round_results && settledRoom.current_round_results.length > 0) {
+        return { results: settledRoom.current_round_results, alreadySettled: true, error: null };
+      }
+      // Brief pause to let the winning settlement's write land
+      await new Promise((r) => setTimeout(r, 200));
     }
 
     // Legacy fallback (pre-migration rooms / settlement that never published):
-    // reconstruct a consistent payload from the persisted submission metadata.
+    // Re-read submissions AFTER the winning settlement has had time to update
+    // them. We also fetch ALL historical submissions for each player so we can
+    // compute their score from room.initial_points without trusting
+    // player.score (which may have already been updated by the winner).
     const { data: settledSubs } = await supabase
       .from("submissions")
       .select("*")
       .eq("round_id", roundId);
     const rows = settledSubs ?? submissionRows;
 
+    // Gather every player's total score_change across ALL rounds (including
+    // this one) so we can anchor from room.initial_points and avoid the
+    // double-apply bug where player.score was already updated.
+    const allPlayerIds = [...playerById.keys()];
+    const { data: allHistoricSubs } = await supabase
+      .from("submissions")
+      .select("room_player_id, score_change")
+      .in("room_player_id", allPlayerIds);
+    const totalDeltaByPlayer = new Map<string, number>();
+    for (const s of allHistoricSubs ?? []) {
+      totalDeltaByPlayer.set(
+        s.room_player_id,
+        (totalDeltaByPlayer.get(s.room_player_id) ?? 0) + (s.score_change ?? 0)
+      );
+    }
+
+    // Compute each player's elimination status from their true score
+    const trueScoreByPlayer = new Map<string, number>();
+    for (const [pid, delta] of totalDeltaByPlayer) {
+      trueScoreByPlayer.set(pid, room.initial_points + delta);
+    }
+
     const results: SettleEntry[] = rows.map((sub) => {
       const p = playerById.get(sub.room_player_id);
-      const isCorrect = sub.title_id != null || sub.score_change === 0;
+      // A submission is "settled" when the winning settlement has written
+      // score_change or title_id. Un-settled rows still have their defaults
+      // (score_change = 0, title_id = null) — skip those.
+      const settled = sub.score_change !== 0 || sub.title_id != null || sub.answer === "";
+      if (!settled) {
+        // Submission not yet processed by the winning settlement — return a
+        // placeholder that keeps the player visible on the reveal screen.
+        return {
+          room_player_id: sub.room_player_id,
+          user_id: p?.user_id ?? null,
+          username: p?.name ?? "Unknown",
+          avatar: p?.avatar ?? "🎬",
+          color: p?.color ?? "from-purple-500 to-pink-500",
+          guess: sub.answer || "Pending…",
+          is_correct: false,
+          is_duplicate: false,
+          points_deducted: 0,
+          display_status: "wrong_or_blank" as RoundResultStatus,
+          score_change: 0,
+          new_score: trueScoreByPlayer.get(sub.room_player_id) ?? (p?.score ?? room.initial_points),
+          group_size: 1,
+          eliminated: p?.eliminated ?? false,
+          round_id: roundId,
+        };
+      }
+
+      const isCorrect = sub.title_id != null;
       const isDuplicate = sub.is_duplicate;
       const scoreChange = sub.score_change;
-      const newScore = (p?.score ?? room.initial_points) + scoreChange;
+      const newScore = trueScoreByPlayer.get(sub.room_player_id) ?? room.initial_points;
       const status: RoundResultStatus = isDuplicate
         ? "duplicate"
         : isCorrect
@@ -135,7 +193,7 @@ export async function settleRound(
         score_change: scoreChange,
         new_score: newScore,
         group_size: isDuplicate ? Math.max(2, Math.abs(scoreChange)) : 1,
-        eliminated: p?.eliminated ?? false,
+        eliminated: (trueScoreByPlayer.get(sub.room_player_id) ?? room.initial_points) <= 0,
         round_id: roundId,
       };
     });
@@ -768,17 +826,21 @@ export async function startNextRound(roomId: string): Promise<StartNextRoundResu
 
   // If we used the cache, we need to resolve the person's actual ID for the
   // rounds table. Do a lightweight lookup by name (cache stores name + image).
-  let personId: string | null = person.id;
-  if (!personId && cached) {
+  let personId: string;
+  if (person.id) {
+    personId = person.id;
+  } else if (cached) {
     const { data: lookup } = await supabase
       .from("people")
       .select("id")
       .eq("name", cached.name)
       .maybeSingle();
-    personId = lookup?.id ?? null;
-    if (!personId) {
+    if (!lookup?.id) {
       return { ok: false, error: "Could not resolve cached celebrity", celebrity: null, round: null };
     }
+    personId = lookup.id;
+  } else {
+    return { ok: false, error: "Could not resolve celebrity ID", celebrity: null, round: null };
   }
 
   const playedIds = room.played_celebrity_ids ?? [];
