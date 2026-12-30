@@ -11,7 +11,7 @@ A real-time, server-authoritative multiplayer movie-guessing party game built fo
 [![TMDb API](https://img.shields.io/badge/TMDb-API-01B4E4?logo=themoviedatabase&logoColor=white)](https://www.themoviedb.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](#license--acknowledgments)
 
-**[Live Demo](https://your-live-demo-url.example)** *(replace with deployed URL)* · **[Source Code](https://github.com/stilldhairya-ui/Movie-Clash)** · **[Architecture](#architecture)** · **[Setup & Migrations](#setup--database-details)**
+**[Live Demo](https://movclashbydhairya.vercel.app)** · **[Source Code](https://github.com/stilldhairya-ui/Movie-Clash)** · **[Architecture](#architecture)** · **[Setup & Migrations](#setup--database-details)**
 
 ---
 
